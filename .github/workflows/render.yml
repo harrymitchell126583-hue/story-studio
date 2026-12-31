@@ -1,12 +1,13 @@
 name: Render video
+run-name: ${{ inputs.name }} (${{ inputs.quality }})
 on:
   workflow_dispatch:
     inputs:
       composition: { description: "Remotion composition id", default: "Trailer" }
       audio: { description: "Sound file inside studio/public", default: "audio/trailer.wav" }
       name: { description: "Output file name", default: "trailer" }
-      quality: { description: "Picture size", type: choice, options: ["full", "draft"], default: "full" }
-      chunks: { description: "Machines working at once (1-20)", default: "18" }
+      quality: { description: "draft = half size, for checking only", type: choice, options: ["full", "draft"], default: "full" }
+      machines: { description: "Machines working at once (1-20)", default: "20" }
 permissions:
   contents: read
 concurrency:
@@ -15,8 +16,8 @@ env:
   COMP: ${{ inputs.composition }}
   AUDIO: ${{ inputs.audio }}
   NAME: ${{ inputs.name }}
-  CHUNKS: ${{ inputs.chunks }}
-  SCALE: ${{ inputs.quality == 'draft' && '0.5' || '1' }}
+  MACHINES: ${{ inputs.machines }}
+  QUALITY: ${{ inputs.quality }}
 defaults:
   run:
     shell: bash
@@ -24,46 +25,46 @@ defaults:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     outputs:
       parts: ${{ steps.p.outputs.parts }}
+      count: ${{ steps.p.outputs.count }}
       total: ${{ steps.p.outputs.total }}
       fps: ${{ steps.p.outputs.fps }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: studio/package-lock.json }
-      - run: npm ci --no-audit --no-fund
-      - run: test -f "public/$AUDIO"
+      - run: test -f "public/$AUDIO" && npm ci --no-audit --no-fund
       - id: p
-        run: node scripts/cloud.mjs plan "$COMP" "$CHUNKS"
+        run: node scripts/cloud.mjs plan "$COMP" "$MACHINES"
+      - uses: actions/upload-artifact@v4
+        with: { name: bundle, path: studio/work/bundle, retention-days: 1, compression-level: 1, include-hidden-files: true }
   render:
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 340
     strategy:
-      fail-fast: false
-      max-parallel: 20
+      fail-fast: true
       matrix:
         part: ${{ fromJson(needs.plan.outputs.parts) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: studio/package-lock.json }
-      - name: Fonts and ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { name: bundle, path: studio/work/bundle }
+      - name: Fonts and packages
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-comic-neue
-          sudo cp ../.github/fonts/60-studio.conf /etc/fonts/conf.d/
-          fc-cache -f
-          fc-match "Segoe Print"; fc-match "Arial"
-      - run: npm ci --no-audit --no-fund
-      - name: Render frames ${{ matrix.part.a }} to ${{ matrix.part.b }}
-        run: node scripts/cloud.mjs render "$COMP" ${{ matrix.part.a }} ${{ matrix.part.b }} work/f "$SCALE" 2
-      - name: Pack without quality loss
-        run: ffmpeg -v error -framerate ${{ needs.plan.outputs.fps }} -i work/f/f%05d.png -c:v libx264rgb -qp 0 -preset veryfast "$(printf 'part_%04d.mkv' ${{ matrix.part.n }})"
+          mkdir -p ~/.fonts && cp ../.github/fonts/*.ttf ~/.fonts/
+          sudo cp ../.github/fonts/60-studio.conf /etc/fonts/conf.d/ && fc-cache -f
+          for f in "Segoe Print" "Arial Black" "Arial"; do fc-match "$f"; done
+          fc-match "Segoe Print" | grep -q "Comic Neue" && fc-match "Arial Black" | grep -q "Archivo Black" && fc-match Arial | grep -q Liberation
+          npm ci --no-audit --no-fund
+      - name: Draw frames
+        run: BUNDLE=work/bundle node scripts/cloud.mjs render "$COMP" ${{ matrix.part }} ${{ needs.plan.outputs.count }} work/f "$QUALITY" 1
       - uses: actions/upload-artifact@v4
-        with: { name: "part-${{ matrix.part.n }}", path: "studio/part_*.mkv", retention-days: 1, compression-level: 0 }
+        with: { name: "part-${{ matrix.part }}", path: studio/work/f, retention-days: 1, compression-level: 0 }
   join:
     needs: [plan, render]
     runs-on: ubuntu-latest
@@ -71,14 +72,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: "part-*", path: studio/parts, merge-multiple: true }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+        with: { pattern: "part-*", path: studio/f, merge-multiple: true }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - name: Join, encode, check
         run: |
-          for f in parts/part_*.mkv; do echo "file '$f'"; done > list.txt
-          ffmpeg -y -v error -f concat -safe 0 -i list.txt -i "public/$AUDIO" -map 0:v:0 -map 1:a:0 -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:v libx264 -preset slow -crf 15 -profile:v high -c:a aac -b:a 320k -movflags +faststart "$NAME.mp4"
+          test "$(ls f | wc -l)" = "${{ needs.plan.outputs.total }}"
+          ffmpeg -y -v error -framerate ${{ needs.plan.outputs.fps }} -i f/f%06d.png -i "public/$AUDIO" -map 0:v:0 -map 1:a:0 -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -c:v libx264 -preset medium -crf 15 -profile:v high -c:a aac -b:a 320k -movflags +faststart "$NAME.mp4"
           n=$(ffprobe -v error -select_streams v:0 -count_packets -show_entries stream=nb_read_packets -of csv=p=0 "$NAME.mp4" | tr -d ,)
-          echo "frames: $n, expected: ${{ needs.plan.outputs.total }}"
-          test "$n" = "${{ needs.plan.outputs.total }}"
+          echo "frames: $n, expected: ${{ needs.plan.outputs.total }}"; test "$n" = "${{ needs.plan.outputs.total }}"
       - uses: actions/upload-artifact@v4
         with: { name: video, path: "studio/*.mp4", retention-days: 14, compression-level: 0 }
