@@ -1,0 +1,19 @@
+# PUBLIC REPO. Everything is private unless it is allowed here.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/.github/
+!/studio/
+/studio/node_modules/
+/studio/work/
+/studio/STYLE.md
+/studio/LESSONS.md
+.env
+.env.*
+*.key
+reference/
+study/
+out/
+__pycache__/
+*.pyc

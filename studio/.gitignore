@@ -1,0 +1,7 @@
+node_modules/
+work/
+../reference/
+*.wav
+!public/audio/*.wav
+__pycache__/
+*.pyc
