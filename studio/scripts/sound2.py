@@ -20,9 +20,9 @@ for i in range(5): c(a-2+i*2.6,X.tick(i),-18-i*.5,"pencil rolls"); c(a+16+i*2.6,
 c(C["sip"],X.bubbles(.55,9),-17,"straw"); c(C["sip"]+13,X.gulp(),-22,"swallow")
 a=S["11"][0]; c(a+2,X.creak(.7,9,140),-25,"desk keeps rising"); c(round(Ls[11][1]*30)+2,X.tick(1),-17,"last pencil")
 # 12: biggest hit of the scene
-a=C["pop2"]; z=C["land"]; c(a+2,X.pop(.62),4,"deep pop"); c(a+2,X.whoosh(.3,250,2600,4),-5,"desk flies up, Theo with it"); c(z,X.clang(),-2,"desk lands on his head"); c(z,X.thunk(),5,"thud"); c(z,X.pop(.5)*.6,0,"low body of the hit"); c(z+2,X.rattle(.7,3),-7,"desk settles"); c(z+5,X.whoosh(.35,500,2400,7),-17,"class gasps")
+a=C["pop2"]; z=C["land"]; c(a+2,X.pop(.62),4,"deep pop"); c(a+2,X.whoosh(.3,250,2600,4),-5,"desk flies up, Theo with it"); c(z,X.clang(),-2,"desk lands on his head"); c(z,X.thunk(),8,"thud"); c(z,X.pop(.45)*.6,5,"low body of the hit"); c(z+2,X.rattle(.7,3),-7,"desk settles"); c(z+5,X.whoosh(.35,500,2400,7),-17,"class gasps")
 a=C["hang"]; c(a+3,X.creak(.5,11,210),-20,"desk sways"); [c(a+4+i*6,X.cloth(20+i,.12),-22,"legs kick") for i in range(3)]; c(a+31,X.bubbles(.4,12),-12,"one calm sip"); c(a+44,X.gulp(),-17,"swallow")
-c(C["breath"],X.bp(X.nz(.8,31),500,2600)*np.sin(np.pi*np.linspace(0,1,int(.8*SR))**1.4)**2*.5,-12,"breath in")
+c(C["drop"]+1,X.cloth(31,.2),-20,"Theo lets go"); c(C["drop"]+10,X.thunk(),-9,"Theo lands"); c(C["breath"]+3,X.bp(X.nz(.8,31),500,2600)*np.sin(np.pi*np.linspace(0,1,int(.8*SR))**1.4)**2*.5,-12,"breath in")
 # score, original: 110 bpm, C major plucks and marimba; one low held note for the suspicion
 B=60/110; n=lambda m:440*2**((m-69)/12); CH=[(45,[64,69,72]),(50,[65,69,74]),(41,[65,69,72]),(43,[62,67,71])]; MEL=[72,None,76,74,None,77,76,None,79,None,77,76,None,81,79,76]
 def pad(m,t0,t1,g):
