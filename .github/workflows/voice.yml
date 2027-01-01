@@ -1,0 +1,39 @@
+name: Record voice
+on:
+  workflow_dispatch:
+    inputs:
+      parts: { description: "JSON list of machine numbers", default: "[0]" }
+permissions:
+  contents: read
+concurrency:
+  group: voice
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJson(inputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends sox libsndfile1
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install -q qwen-tts==0.1.1 transformers==4.57.3 soundfile huggingface_hub
+      - name: Model
+        run: python -c "from huggingface_hub import snapshot_download as d; d('Qwen/Qwen3-TTS-12Hz-1.7B-Base',revision='fd4b254389122332181a7c3db7f27e918eec64e3',local_dir='/tmp/model')" 2>/dev/null
+      - name: Record
+        env: { VOICE_KEY: "${{ secrets.VOICE_KEY }}" }
+        run: |
+          mkdir -p /tmp/job /tmp/out
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 300000 -pass env:VOICE_KEY -in studio/voice_job/job.enc | tar xz -C /tmp/job
+          ok=0; python studio/voice_job/read.py /tmp/job /tmp/model ${{ matrix.part }} /tmp/out 2>/dev/null || ok=1
+          tar cz -C /tmp/out . | openssl enc -aes-256-cbc -pbkdf2 -iter 300000 -salt -pass env:VOICE_KEY -out voice-${{ matrix.part }}.enc
+          exit $ok
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "voice-${{ matrix.part }}", path: "voice-*.enc", retention-days: 1, compression-level: 0 }
