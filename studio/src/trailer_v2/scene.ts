@@ -10,7 +10,7 @@ const FPS = 30, L = (l: number) => { const q = voice.lines.find((x) => x.l === l
 /** a point inside a line, 0 = first sound, 1 = last */
 const part = (l: number, u: number) => lerp(L(l)[0], L(l)[1], u);
 export const START = Math.round(L(8)[0]) - 4, STOP = Math.round(L(14)[1]) + 12;
-const CUTS = [START, L(9)[0] - 12, L(10)[0] - 2, part(10, 0.3), part(10, 0.6), L(11)[0] - 4, L(12)[0] - 5, L(13)[0] + 1, L(14)[0] - 4, STOP].map(Math.round);
+const CUTS = [START, L(9)[0] - 12, L(9)[1] + 11, part(10, 0.3), part(10, 0.6), L(11)[0] - 4, L(12)[0] - 5, L(13)[0] + 1, L(14)[0] - 4, STOP].map(Math.round);
 export const SHOTS = CUTS.slice(0, -1).map((a, i) => ({ id: ["8", "9", "10a", "10b", "10c", "11", "12", "13", "14"][i], a: a - START, b: CUTS[i + 1] - START }));
 export const T_TOTAL = STOP - START;
 /** moments the sound needs, in frames from the start of this scene */
