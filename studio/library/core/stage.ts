@@ -54,8 +54,8 @@ export class Engine {
     c.position.set(...cam.pos); c.fov = cam.fov; c.up.set(0, 1, 0); c.lookAt(...cam.look); if (cam.roll) c.rotateZ(cam.roll); c.updateProjectionMatrix(); c.updateMatrixWorld();
     const ctr = L.center ?? [cam.look[0], 0, cam.look[2]];
     const R = args.shadowR ?? L.shadowR, cc = args.scx !== undefined ? [args.scx, args.scy ?? 0, args.scz] : ctr;
-    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI; const dir = new THREE.Vector3(args.sunX ?? L.sun[0], args.sunY ?? L.sun[1], args.sunZ ?? L.sun[2]).normalize(); this.sun.target.position.set(cc[0], cc[1], cc[2]); this.sun.position.copy(this.sun.target.position).addScaledVector(dir, R * 2.2); const sc = this.sun.shadow.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 0.1; sc.far = R * 5; sc.updateProjectionMatrix();
-    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
+    this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI * (args.sunK ?? 1); const dir = new THREE.Vector3(args.sunX ?? L.sun[0], args.sunY ?? L.sun[1], args.sunZ ?? L.sun[2]).normalize(); this.sun.target.position.set(cc[0], cc[1], cc[2]); this.sun.position.copy(this.sun.target.position).addScaledVector(dir, R * 2.2); const sc = this.sun.shadow.camera; sc.left = sc.bottom = -R; sc.right = sc.top = R; sc.near = 0.1; sc.far = R * 5; sc.updateProjectionMatrix();
+    this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI * (args.hemiK ?? 1);
     this.scene.fog = L.fog ? new THREE.Fog(L.fog[0], L.fog[1], L.fog[2]) : null; this.scene.background = L.bg ? new THREE.Color(L.bg) : null;
     this.cards.forEach((q) => (q.used = false)); let nb = 0;
     const pxPerM = (p: THREE.Vector3) => this.H / (2 * Math.tan((c.fov * Math.PI) / 360) * Math.max(0.2, p.distanceTo(c.position)));

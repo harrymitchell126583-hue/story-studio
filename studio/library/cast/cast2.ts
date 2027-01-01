@@ -11,8 +11,8 @@ export const CAST2 = {
 };
 export type Cast2Name = keyof typeof CAST2;
 /** Hand space, straw toward -y. */
-export const juiceBox = (p: Pen) => {
-  p.line([[0.13, -0.2], [0.13, -0.33], [0.2, -0.37]], 0.045); p.line([[0.13, -0.2], [0.13, -0.33], [0.2, -0.37]], 0.022, "#fff");
+export const juiceBox = (p: Pen, straw: [number, number][] = [[0.13, -0.2], [0.13, -0.33], [0.2, -0.37]]) => {
+  p.line(straw, 0.045); p.line(straw, 0.022, "#fff");
   p.rr(0.0, -0.21, 0.24, 0.4, 0.02, "#e4574c"); p.rr(0.0, -0.21, 0.24, 0.075, 0.02, "#f7efe4", 0.016); p.ell(0.12, 0.03, 0.07, 0.07, "#f7b733", 0.014); p.line([[0.12, -0.04], [0.15, -0.075]], 0.018, "#3e8a4b");
 };
 /** Expressions snap: brows and eyes lead by one frame, the mouth follows. Keys are [frame, face] in order. */

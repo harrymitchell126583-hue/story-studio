@@ -41,13 +41,15 @@ const watch = (p: Pen) => V2(p, () => { p.at(-0.12, 0.1, -0.1, () => {
   p.rr(-0.0, -0.235, 0.26, 0.47, 0.02, "#7a4a34"); p.line([[0.03, -0.2], [0.03, 0.2]], 0.012, "#b98a66"); p.ell(0.13, 0, 0.235, 0.235, "#e8b548"); p.ell(0.13, 0, 0.19, 0.19, "#fffdf6", 0.014); for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6; p.line([[0.13 + Math.sin(a) * 0.15, -Math.cos(a) * 0.15], [0.13 + Math.sin(a) * 0.175, -Math.cos(a) * 0.175]], i % 3 ? 0.009 : 0.018); }
   const h = ((8 + 2 / 60) / 12) * Math.PI * 2, m = (2 / 60) * Math.PI * 2; p.line([[0.13, 0], [0.13 + Math.sin(h) * 0.09, -Math.cos(h) * 0.09]], 0.026); p.line([[0.13, 0], [0.13 + Math.sin(m) * 0.145, -Math.cos(m) * 0.145]], 0.018, "#d9372f"); p.ell(0.13, 0, 0.02, 0.02, p.ink, 0); p.line([[0.03, -0.11], [0.08, -0.15]], 0.016, "#ffffff"); });
   p.at(0.47, 0.35, -2.45, () => { sleeve(p, M.topCol, -0.9, -0.24, 0.36); p.rr(-0.28, -0.2, 0.1, 0.4, 0.03, "#fff6ea"); p.at(-0.14, 0, 0, () => drawHand(p, "point", false, undefined, 1.35)); }); });
-export const puffs = (n: number, seed: number, r: number) => (p: Pen) => { for (const sd of [-1, 1]) { const Q = Array.from({ length: Math.ceil(n / 2) }, (_, i) => [sd * (0.2 + i * 0.075 + rnd(seed, i) * 0.03), 0.1 - Math.sin((i / (n / 2)) * 2.6 + 0.3) * 0.06 * (1 + rnd(seed, i + 9)), r * (1 - i * 0.13) * 0.55] as const); p.g.globalAlpha = 0.95; for (const [x, y, q] of Q) p.ell(x, y, q + 0.007, q * 0.9 + 0.007, "#a893c4", 0); for (const [x, y, q] of Q) p.ell(x, y, q, q * 0.9, "#f1e2d2", 0); for (const [x, y, q] of Q) p.ell(x + q * 0.12, y - q * 0.2, q * 0.66, q * 0.55, "#fffaf0", 0); p.g.globalAlpha = 1; } };
+/** floor dust: soft clouds that roll outwards, no outline */
+export const puffs = (n: number, seed: number, r: number) => (p: Pen) => { const g = p.g; for (const sd of [-1, 1]) for (let i = 0; i < n; i++) { const x = sd * (0.14 + i * 0.05 + rnd(seed, i) * 0.06), y = 0.12 - rnd(seed, i + 9) * 0.07, q = Math.max(0.001, r * (0.9 + rnd(seed, i + 20) * 0.7)), c = g.createRadialGradient(x, y - q * 0.15, 0, x, y, q); c.addColorStop(0, "#fff6e6b0"); c.addColorStop(0.55, "#f6e4cc78"); c.addColorStop(1, "#f0d9c000"); g.save(); g.translate(0, y * 0.35); g.scale(1, 0.65); g.fillStyle = c; g.fillRect(x - q, y - q, 2 * q, 2 * q); g.restore(); } };
 type F0 = Omit<Frame, "set">;
 export const near = { shadowR: 9 };
-export const HAT: Outfit = { ...H, hair: "none" as Outfit["hair"] };
-export const DESK_UP = { dy: 2.07, dz: -0.5, noThings: 1, noChair: 1 }; // the desk sits on his head like a hat
+export const HAT: Outfit = { ...H, hair: "squashed" };
+export const DESK_UP = { dy: 2.17, dz: -0.5, noThings: 1, noChair: 1 }; // the desk sits on his head like a hat
 /** straw at mouth height */
-export const sip = (p: Pen) => p.at(0, 0.13, 0, () => juiceBox(p));
+/** carton held under the chin, the straw runs up to the lips */
+export const sip = (p: Pen) => p.at(0, 0.13, 0, () => { juiceBox(p, [[0.14, -0.2], [0.14, -0.28], [0.1, -0.35]]); });
 export const BIG = grown(2.61), H4 = grown(1.8), GIANT = 1.72;
 const hatFace = (key: string, p: Pose, e: Face, x: Extra = {}, o: Partial<ActorSpec> = {}) => mk(key, HAT, hp, p, e, BIG, { extra: { cuffUp: 0.5, sleeveUp: 1, ...x }, ...o });
 export const BOARD: { line: number; who: string; text: string; note: string; f: () => F0 }[] = [

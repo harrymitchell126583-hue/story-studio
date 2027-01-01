@@ -11,18 +11,18 @@ fx,bed,mus=np.zeros(N),np.zeros(N),np.zeros(N); cues=[]
 def c(f,x,db,n): X.add(fx,x,f/30,10**(db/20)); cues.append((round(f,1),n))
 def b(a,z,kind,db): d=(z-a)/30; X.add(bed,X.fade(X.tone(d+.06,kind,int(a)+3),.06,.12)*10**(db/20),a/30)
 # 8: the room goes quiet. 9: nothing but the pop
-b(0,S["8"][1],"class",-26); b(S["9"][0],C["pop1"],"room",-27); b(C["pop1"],C["pop2"],"class",-20); b(C["pop2"],C["breath"]-4,"class",-15); b(C["breath"],T,"room",-28)
-c(C["shrug"]-3,X.cloth(8,.22),-22,"shrug"); c(C["pop1"]+2,X.pop(.86),-4,"pop"); c(C["pop1"]+3,X.cloth(3,.3),-20,"clothes stretch")
+b(0,S["8"][1],"class",-26); b(S["9"][0],C["pop1"]-9,"room",-30); b(C["pop1"],S["11"][0],"class",-20); b(S["11"][0],Ls[11][1]*30-3,"class",-26); b(C["land"]+4,S["14"][0]-8,"class",-16); b(C["breath"]+30,T,"room",-34)   # gaps are real silence: before both pops, after each question, before the breath
+c(C["shrug"]-3,X.cloth(8,.22),-22,"shrug"); c(C["pop1"]+2,X.pop(.86),9,"pop"); c(C["pop1"]+3,X.cloth(3,.3),-20,"clothes stretch")
 # 10: the desk
-a=C["lift"]; c(a+1,X.thunk(),-6,"knees hit the desk"); c(a+1,X.creak(.5,2,170),-13,"wood groans"); c(a+4,X.rattle(.5,6),-15,"desk rattles"); c(a+3,X.squeak(3),-24,"chair leg"); c(a+12,X.thunk(),-14,"chair falls")
+a=C["lift"]; c(a+1,X.thunk(),3,"knees hit the desk"); c(a+1,X.creak(.5,2,170),-9,"wood groans"); c(a+4,X.rattle(.5,6),-10,"desk rattles"); c(a+3,X.squeak(3),-24,"chair leg"); c(a+12,X.thunk(),-14,"chair falls")
 a=C["tip"]; c(a,X.creak(.4,5,230),-18,"desk tips")
 for i in range(5): c(a+4+i*1.7,X.tick(i),-15-i*.5,"pencil rolls"); c(a+14+i*2.3,X.clink(40+i,.45),-19-i,"pencil lands")
 c(C["sip"],X.bubbles(.55,9),-17,"straw"); c(C["sip"]+13,X.gulp(),-22,"swallow")
 a=S["11"][0]; c(a+2,X.creak(.7,9,140),-25,"desk keeps rising"); c(round(Ls[11][1]*30)+2,X.tick(1),-17,"last pencil")
 # 12: biggest hit of the scene
-a=C["pop2"]; c(a+2,X.pop(.62),-1,"deep pop"); c(a+2,X.whoosh(.3,250,2200,4),-13,"desk flies up"); c(a+5,X.clang(),-11,"desk lands on his head"); c(a+5,X.thunk(),-3,"thud"); c(a+7,X.rattle(.7,3),-13,"desk settles"); c(a+9,X.whoosh(.35,500,2400,7),-20,"class gasps")
-a=C["hang"]; c(a+3,X.creak(.5,11,210),-20,"desk sways"); c(a+6,X.squeak(6),-29,"shoes"); c(a+19,X.bubbles(.4,12),-21,"straw again")
-c(C["breath"],X.bp(X.nz(.62,31),500,2600)*np.sin(np.pi*np.linspace(0,1,int(.62*SR))**1.4)**2*.5,-15,"breath in")
+a=C["pop2"]; z=C["land"]; c(a+2,X.pop(.62),4,"deep pop"); c(a+2,X.whoosh(.3,250,2600,4),-5,"desk flies up, Theo with it"); c(z,X.clang(),-2,"desk lands on his head"); c(z,X.thunk(),5,"thud"); c(z,X.pop(.5)*.6,0,"low body of the hit"); c(z+2,X.rattle(.7,3),-7,"desk settles"); c(z+5,X.whoosh(.35,500,2400,7),-17,"class gasps")
+a=C["hang"]; c(a+3,X.creak(.5,11,210),-20,"desk sways"); [c(a+4+i*6,X.cloth(20+i,.12),-22,"legs kick") for i in range(3)]; c(a+31,X.bubbles(.4,12),-12,"one calm sip"); c(a+44,X.gulp(),-17,"swallow")
+c(C["breath"],X.bp(X.nz(.8,31),500,2600)*np.sin(np.pi*np.linspace(0,1,int(.8*SR))**1.4)**2*.5,-12,"breath in")
 # score, original: 110 bpm, C major plucks and marimba; one low held note for the suspicion
 B=60/110; n=lambda m:440*2**((m-69)/12); CH=[(45,[64,69,72]),(50,[65,69,74]),(41,[65,69,72]),(43,[62,67,71])]; MEL=[72,None,76,74,None,77,76,None,79,None,77,76,None,81,79,76]
 def pad(m,t0,t1,g):
@@ -39,7 +39,7 @@ def score(t0,t1,level,tune):
         k+=1
 def stop(f): i=int(f/30*SR); g=int(.04*SR); mus[i-g:i]*=np.linspace(1,0,g); mus[i:]=0
 pad(38,.1,S["8"][1]/30,.34); pad(45,1.0,S["8"][1]/30,.16)
-score(C["lift"]/30,S["11"][0]/30,.8,True); score(S["11"][0]/30,(C["pop2"])/30,1.0,False); stop(C["pop2"]); score((C["pop2"]+13)/30,S["13"][1]/30,1.25,True); stop(Ls[13][1]*30-5)
+score(C["lift"]/30,S["11"][0]/30,.8,True); score(S["11"][0]/30,Ls[11][1],1.0,False); stop(Ls[11][1]*30-2); score((C["land"]+10)/30,(S["13"][0]+30)/30,1.25,True); stop(S["13"][0]+30)
 for i,m in enumerate([60,64,67,71]): X.add(mus,X.fade(X.marimba(n(m),1.6)*.5+X.pluck(n(m),1.6,.1)*.4,.01,.5),(C["breath"]+6+i*17)/30,.34)
 # mix
 rms=lambda x:np.sqrt((x[np.abs(x)>1e-4]**2).mean()); vr=rms(v[np.convolve(np.abs(v),np.ones(2400)/2400,"same")>.01]); mus*=vr*10**(-20/20)/rms(mus); fx*=.6

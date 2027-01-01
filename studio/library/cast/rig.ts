@@ -80,7 +80,7 @@ export const mixPose = (a: Pose, b: Pose, t: number): Pose => ({
 export const pose = (o: Partial<Pose>): Pose => ({ ...STAND, ...o });
 
 // ---------- outfit ----------
-export type Hair = "cowlick" | "curlybob" | "dad" | "bun" | "cap" | "pony" | "puffs" | "bowl" | "spiky" | "long" | "bald" | "curls" | "short" | "tuft" | "mop" | "quiff" | "swept" | "crop" | "braids";
+export type Hair = "cowlick" | "curlybob" | "dad" | "bun" | "cap" | "pony" | "puffs" | "bowl" | "spiky" | "long" | "bald" | "curls" | "short" | "tuft" | "mop" | "quiff" | "swept" | "crop" | "braids" | "squashed";
 export type Top = "hoodie" | "cardigan" | "polo" | "blazer" | "track" | "tee" | "stripe" | "shirt" | "vest" | /* second generation only */ "argyle" | "overalls" | "vneck";
 export type Outfit = {
   name: string; hair: Hair; hairCol: string; top: Top; topCol: string; accent?: string; pants: string; shoes: string; skirt?: string;
@@ -218,6 +218,7 @@ const strands = (p: Pen, pts: V2[], col: string, yaw: number, n = 7, y1 = 0) => 
   }
   for (let i = 0; i < n; i++) { const lon = -1.3 + (2.6 * i) / (n - 1), a = proj(lon, -0.46, yaw, 0.53), b = proj(lon, y1 - 0.12, yaw, 0.54); if (a.c > -0.1) p.line([[a.x * 0.5, -0.5], [a.x, -0.4], [b.x, y1 - 0.1]], 0.012, col, true); }
 });
+const backComb = (p: Pen, h: V2[], c: string, yaw: number) => { const k = proj(Math.PI, -0.36, yaw, 0.5).x * 0.7; p.clip(() => p.trace(h), () => { for (let i = 0; i < 15; i++) { const lon = Math.PI - 1.5 + i * 0.214, a = proj(lon, 0.36, yaw, 0.5), m = proj(lon, -0.02, yaw, 0.53); if (a.c < 0) continue; p.line([[a.x, 0.42], [m.x, -0.02], [k + (m.x - k) * 0.3, -0.36]], i % 3 ? 0.013 : 0.024, i % 3 ? dark(c, 0.55) : light(c, 0.3), true); } const g = p.g, q = g.createRadialGradient(k + 0.16, -0.1, 0.02, k + 0.1, 0, 0.4); q.addColorStop(0, light(c, 0.34) + "90"); q.addColorStop(1, light(c, 0.34) + "00"); g.fillStyle = q; g.fillRect(-0.7, -0.7, 1.4, 1.4); }); for (const d of [-0.34, -0.1, 0.2]) { const a = proj(Math.PI + d, 0.34, yaw, 0.5); if (a.c > 0.2) p.line([[a.x, 0.33], [a.x + d * 0.05, 0.4], [a.x + d * 0.16, 0.445]], 0.017, p.ink, true); } };
 const facey = (hi: number, lo: number, w0 = 0.9, w1 = 1.35) => (lon: number) => { const t = clamp((Math.abs(lon) - w0) / (w1 - w0)); return lerp(hi, lo, t * t * (3 - 2 * t)); };
 
 const hairBack = (p: Pen, o: Outfit, yaw: number, lag: number) => {
@@ -256,6 +257,11 @@ const hairFront = (p: Pen, o: Outfit, yaw: number, lag: number) => {
       S(-0.1, -0.13, 0.02, 0.05); S(0.1, 0.2, 0.0, 0.052); S(0.0, 0.07, -0.13, 0.062);
       p.line([[x - 0.01, -0.52], [x + 0.03, -0.63]], 0.014, "#6b52c8");
       p.g.beginPath(); p.g.ellipse(x, -0.452, 0.17, 0.035, 0, Math.PI, 0); p.fs(c, 0);
+      break;
+    }
+    case "squashed": {
+      // the same strands, pressed flat: they fan out over the forehead and the sides
+      for (const [x0, x1, y1, w, k] of [[-0.05, -0.43, -0.37, 0.075, -0.25], [0.1, 0.45, -0.35, 0.075, 0.25], [-0.02, -0.17, -0.27, 0.08, -0.15], [0.05, 0.14, -0.25, 0.085, 0.2], [0.02, 0.3, -0.31, 0.07, 0.2]] as const) { const q = proj(0.1, -0.47, yaw, 0.5).x; lock(p, [q + x0, -0.485], [q * 0.4 + x1 + lag * 0.03, y1], w, k, c); }
       break;
     }
     case "tuft": {
@@ -318,7 +324,7 @@ const hairFront = (p: Pen, o: Outfit, yaw: number, lag: number) => {
       for (let i = 0; i < 4; i++) p.line([[q, -0.42 - i * 0.012], [lerp(q, e, 0.5), -0.5 - i * 0.022], [e, -0.3 - i * 0.05]], 0.036, c, true);
       break;
     }
-    case "bun": { const h = cap(yaw, 0.525, nape(o.v2, (l) => (Math.abs(l) < 1.3 ? -0.2 - 0.13 * Math.cos(l * 1.2 - 0.5) : 0.18))); p.trace(h); p.fs(hg(p, c)); strands(p, h, hi, yaw, 6, -0.15); const q = proj(Math.PI, -0.42, yaw, 0.6); if (q.c >= 0.2) bun(p, c, q.x * 0.6, -0.46); break; }
+    case "bun": { const h = cap(yaw, 0.525, nape(o.v2, (l) => (Math.abs(l) < 1.3 ? -0.2 - 0.13 * Math.cos(l * 1.2 - 0.5) : 0.18))); p.trace(h); p.fs(hg(p, c)); strands(p, h, hi, yaw, 6, -0.15); if (o.v2 && Math.cos(yaw) < -0.1) backComb(p, h, c, yaw); const q = proj(Math.PI, -0.42, yaw, 0.6); if (q.c >= 0.2) bun(p, c, q.x * 0.6, -0.46); break; }
     case "cap": {
       const hair = cap(yaw, 0.51, facey(-0.24, 0.1, 0.95, 1.3)); p.trace(hair); p.fs(c);
       const col = o.accent ?? "#e5322d", h = cap(yaw, 0.545, () => -0.2); p.trace(h); p.fs(col);
@@ -482,13 +488,14 @@ const leg = (p: Pen, o: Outfit, hip: V2, L: Leg, yaw: number, cuff: number, far:
     const end: V2 = cuff > 0 ? [lerp(an[0], kn[0], cuff), lerp(an[1], kn[1], cuff)] : an;
     p.g.lineCap = "butt";
     const pts: V2[] = cuff >= 0.98 ? [hip, kn] : [hip, kn, end];
-    p.limb(pts, LW, col);
+    const wide = o.top === "overalls" ? 1.18 : 1; p.limb(pts, LW * wide, col);
     const a = pts[pts.length - 2], dx = end[0] - a[0], dy = end[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
     p.line([[end[0] + nx * 0.115, end[1] + ny * 0.115], [end[0] - nx * 0.115, end[1] - ny * 0.115]], 0.075 + p.ol, p.ink); p.line([[end[0] + nx * 0.115, end[1] + ny * 0.115], [end[0] - nx * 0.115, end[1] - ny * 0.115]], 0.075 - p.ol, light(col, 0.14));
     p.line([[lerp(hip[0], kn[0], 0.3) + 0.07, lerp(hip[1], kn[1], 0.3)], [lerp(hip[0], kn[0], 0.95) + 0.07, lerp(hip[1], kn[1], 0.95)]], 0.016, dark(col, 0.3));
   }
 };
 
+const wrist = (p: Pen, q: V2[], w: number, c: string) => { stroke(p, strip(q, 0.9, 1), w + p.ol, p.ink); stroke(p, strip(q, 0.84, 1), w - p.ol, c); };
 const arm = (p: Pen, o: Outfit, sh: V2, A: Arm, hipv: V2, held: ((p: Pen) => void) | undefined, far: boolean, up = 0) => {
   const tgt: V2 = [hipv[0] + A.to[0], hipv[1] + A.to[1]], al = o.v2 ? 1.08 : 1, [el, wr] = ik(sh, tgt, UA * al, FA * al, A.bend);
   const base = o.top === "polo" || o.top === "tee" || o.top === "stripe" || o.top === "vest", col0 = o.top === "vest" || o.top === "vneck" ? o.accent! : o.topCol, col = far ? dark(col0, 0.14) : col0, sk = far ? LAV : WHITE;
@@ -497,10 +504,10 @@ const arm = (p: Pen, o: Outfit, sh: V2, A: Arm, hipv: V2, held: ((p: Pen) => voi
   if (p.v2) {
     const q = bendy(sh, el, wr), sk2 = far ? "#eadff2" : skin(p);
     if (base) {
-      tube(p, strip(q, 0.2, 1), LW * 0.74, sk2, { core: 0.12 }); hand(); const u = strip(q, 0, 0.42); tube(p, u, LW * 1.08, col, { hem: true, shine: 0.7 });
+      tube(p, strip(q, 0.2, 1), LW * 0.74, sk2, { core: 0.12 }); wrist(p, q, LW * 0.74, sk2); hand(); const u = strip(q, 0, 0.42); tube(p, u, LW * 1.08, col, { hem: true, shine: 0.7 });
       const e = along(u, 0.9), w = LW * 0.5; p.line([[e.x - Math.sin(e.a) * w, e.y + Math.cos(e.a) * w], [e.x + Math.sin(e.a) * w, e.y - Math.cos(e.a) * w]], 0.012, dark(col, 0.42));
     } else {
-      const te = 0.95 - 0.44 * clamp(up); if (up > 0.02) tube(p, strip(q, 0.3, 1), LW * 0.72, sk2, { core: 0.12 }); hand();
+      const te = 0.95 - 0.44 * clamp(up); if (up > 0.02) { tube(p, strip(q, 0.3, 1), LW * 0.72, sk2, { core: 0.12 }); wrist(p, q, LW * 0.72, sk2); } hand();
       const u = strip(q, 0, te); tube(p, u, LW * 1.04, col, { shine: 0.75, folds: true, band: o.band, rings: o.top === "overalls" ? o.accent : undefined, join: !far && (o.top === "hoodie" || o.top === "cardigan" || o.top === "argyle") ? Math.sign(hipv[0] - sh[0]) || 0 : 0 });
       const c = o.top === "blazer" || o.top === "shirt" ? "#fbf4f8" : o.top === "track" ? dark(col, 0.32) : dark(col, 0.12), e = along(u, 1);
       p.at(e.x, e.y, e.a, () => { const w = LW * 1.0; p.rr(-0.055, -w / 2, 0.1, w, 0.03, c); for (let i = -3; i <= 3; i++) p.line([[-0.034, i * w * 0.13], [0.024, i * w * 0.13]], 0.01, dark(c, 0.3)); p.line([[-0.03, -w * 0.3], [0.02, -w * 0.3]], 0.022, light(c, 0.3)); });
@@ -535,6 +542,7 @@ const torso = (p: Pen, o: Outfit, yaw: number, br: number, lag: number) => {
   const lo = o.top === "blazer" || o.top === "cardigan" ? 0.16 : 0.1, T = -TORSO - br * 0.012;
   const shape: V2[] = [[-w * 0.62, T + 0.02], [-w * 0.98, T + 0.2], [-w * 1.0, -0.5], [-w * 1.05, lo - 0.06], [-w * 0.95, lo], [0, lo + 0.018], [w * 0.95, lo], [w * 1.05, lo - 0.06], [w * 1.0, -0.5], [w * 0.98, T + 0.2], [w * 0.62, T + 0.02], [0, T - 0.02]];
   const puff = !!o.v2 && o.top === "hoodie"; if (puff) shape.splice(0, shape.length, [-w * 0.56, T + 0.02], [-w * 0.93, T + 0.17], [-w * 1.03, -0.62], [-w * 1.13, -0.22], [-w * 1.07, lo - 0.1], [-w * 0.94, lo - 0.055], [-w * 0.92, lo + 0.004], [0, lo + 0.024], [w * 0.92, lo + 0.004], [w * 0.94, lo - 0.055], [w * 1.07, lo - 0.1], [w * 1.13, -0.22], [w * 1.03, -0.62], [w * 0.93, T + 0.17], [w * 0.56, T + 0.02], [0, T - 0.02]);
+  if (o.top === "overalls") shape.splice(3, 5, [-w * 0.99, -0.22], [-w * 0.86, lo - 0.05], [-w * 0.8, lo], [0, lo + 0.012], [w * 0.8, lo], [w * 0.86, lo - 0.05], [w * 0.99, -0.22]);
   const at = (lon: number) => ({ x: w * Math.sin(lon + yaw), c: Math.cos(lon + yaw) });
   if (o.top === "hoodie" && !back) { const e = o.v2 ? 1.16 : 1; p.blob([[-w * 0.98 * e, T + 0.12], [-w * 0.8 * e, T - 0.16], [0, T - 0.24], [w * 0.8 * e, T - 0.16], [w * 0.98 * e, T + 0.12], [0, T + 0.2]], d); }
   p.spline(shape); p.fs(c, 0);
@@ -593,7 +601,7 @@ const torso = (p: Pen, o: Outfit, yaw: number, br: number, lag: number) => {
     const q = g.createLinearGradient(-w, 0, w, 0), K = dark(n, 0.6); q.addColorStop(0, K + "48"); q.addColorStop(0.34, K + "00"); q.addColorStop(0.82, K + "00"); q.addColorStop(1, K + "40"); g.fillStyle = q; g.fillRect(-1, y1, 2, 1);
   });
   p.spline(shape); p.fs(null);
-  if (o.top === "overalls") { const e = lerp(0.07, 0.17, Math.abs(cy)); for (const q of [-1, 1]) p.rr(q * e - LW * 0.44, lo - 0.05, LW * 0.88, 0.085, 0, mixc(o.pants, dark(o.pants, 0.6), 0.12), 0); }
+  if (o.top === "overalls") { const e = lerp(0.07, 0.17, Math.abs(cy)); for (const q of [-1, 1]) { const x = q * e - LW * 0.55, W = LW * 1.1, h = 0.1, gr = g.createLinearGradient(-w, 0, w, 0), K = dark(o.pants, 0.6); p.rr(x, lo - h * 0.55, W, h, 0, o.pants, 0); gr.addColorStop(0, K + "12"); gr.addColorStop(0.34, K + "00"); gr.addColorStop(0.82, K + "00"); gr.addColorStop(1, K + "10"); g.fillStyle = gr; for (let i = 0; i < 4; i++) g.fillRect(x, lo - h * 0.55, W, (h * (4 - i)) / 4); } p.line([[0, lo - 0.16], [0, lo]], 0.012, dark(o.pants, 0.45)); }
   // collars and neck pieces, over the outline
   const m = at(0).x * 0.7;
   if (o.top === "hoodie") {

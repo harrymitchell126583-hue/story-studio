@@ -17,6 +17,6 @@ q=np.sort(d[[i for i in range(1,n) if i not in cut]]); k=len(q)//10; r=q[-k:].me
 mx,mn=F.max(3),F.min(3); sat=((mx-mn)/np.maximum(mx,1)).mean(); ck("colour saturation 0.39-0.50",.39<=sat<=.50,round(float(sat),3))
 e=subprocess.run(["ffmpeg","-hide_banner","-nostats","-i",v,"-vn","-af","ebur128=peak=true","-f","null","-"],capture_output=True,text=True).stderr; e=e[e.rfind("Summary"):]; I=float(re.search(r"I:\s+(-?[\d.]+)",e)[1]);P=float(re.search(r"Peak:\s+(-?[\d.]+)",e)[1]); ck("loudness -14, peak below -1",abs(I+14)<=.5 and P<-1,f"{I} LUFS, {P} dBTP")
 a=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",v,"-vn","-ac","1","-ar","48000","-f","f32le","-"],capture_output=True).stdout,np.float32); ck("sound as long as picture",abs(len(a)/48000-n/30)<.06,f"{len(a)/48000:.2f} s / {n/30:.2f} s")
-for nm,h in (("pop1",C["pop1"]),("lift",C["lift"]),("pop2",C["pop2"])):
+for nm,h in (("pop1",C["pop1"]),("lift",C["lift"]),("pop2",C["pop2"]),("land",C["land"]-4)):
     w=[i for i in range(h,h+10) if i not in cut]; f=w[int(np.argmax(d[w]))]; ck(f"{nm}: picture moves within 6 frames of the sound",f-h<=6,f"sound {h+1}, strongest picture change {f}")
 print(sum(R),"of",len(R),"| movement per shot",{s["id"]:round(float(d[s["a"]+1:s["b"]].mean()),2) for s in S})
