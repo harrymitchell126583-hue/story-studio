@@ -57,7 +57,7 @@ export type FaceName = keyof typeof FACES;
 export const mixFace = (a: Face, b: Face, t: number): Face => { const o = {} as Face; (Object.keys(base) as (keyof Face)[]).forEach((k) => (o[k] = lerp(a[k], b[k], t))); return o; };
 
 // ---------- pose ----------
-export type HandPose = "open" | "fist" | "point" | "grab" | "hold" | "relax" | /* fingers hooked over an edge */ "hang";
+export type HandPose = "open" | "fist" | "point" | "grab" | "hold" | "relax" | /* fingers hooked over an edge */ "hang" | /* drawn elsewhere, e.g. closed around a real object */ "none";
 export type Arm = { to: V2; bend: number; hand: HandPose; ha?: number; front?: boolean; flip?: boolean; /** arm length factor, for a body hanging from its hand */ len?: number };
 export type Leg = { to: V2; bend: number; toe?: number };
 export type Pose = {
@@ -144,6 +144,7 @@ const tube = (p: Pen, q: V2[], w: number, col: string, o: Tube = {}) => {
 
 // ---------- hand: wrist at 0,0, fingers toward +x ----------
 export const drawHand = (p: Pen, kind: HandPose, flip: boolean, held0?: (p: Pen) => void, k = 1) => {
+  if (kind === "none") return;
   const held = held0 && ((q: Pen) => { const o = q.ol; held0(q); q.ol = o; });
   p.at(0, 0, 0, () => {
     const finger = (x0: number, y0: number, x1: number, y1: number, w = 0.085) => { p.limb([[x0, y0], [x1, y1]], w, skin(p)); if (p.v2) { const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * w * 0.2, ny = ((x1 - x0) / l) * w * 0.2, m = 0.1; p.line([[lerp(x0, x1, m) + nx, lerp(y0, y1, m) + ny], [lerp(x0, x1, 0.92) + nx, lerp(y0, y1, 0.92) + ny]], w * 0.24, "#ddd0ec"); } };
