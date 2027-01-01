@@ -16,7 +16,7 @@ c(C["shrug"]-3,X.cloth(8,.22),-22,"shrug"); c(C["pop1"]+2,X.pop(.86),13,"pop"); 
 # 10: the desk
 a=C["lift"]; c(a+1,X.thunk(),3,"knees hit the desk"); c(a+1,X.creak(.5,2,170),-9,"wood groans"); c(a+4,X.rattle(.5,6),-10,"desk rattles"); c(a+3,X.squeak(3),-24,"chair leg"); c(a+12,X.thunk(),-14,"chair falls")
 a=C["tip"]; c(a,X.creak(.4,5,230),-18,"desk tips")
-for i in range(5): c(a-2+i*2.6,X.tick(i),-14-i*.5,"pencil rolls"); c(a+16+i*2.6,X.clink(40+i,.45),-15-i,"pencil lands")
+for i in range(5): c(a-2+i*2.6,X.tick(i),-18-i*.5,"pencil rolls"); c(a+16+i*2.6,X.clink(40+i,.45),-19-i,"pencil lands")
 c(C["sip"],X.bubbles(.55,9),-17,"straw"); c(C["sip"]+13,X.gulp(),-22,"swallow")
 a=S["11"][0]; c(a+2,X.creak(.7,9,140),-25,"desk keeps rising"); c(round(Ls[11][1]*30)+2,X.tick(1),-17,"last pencil")
 # 12: biggest hit of the scene
