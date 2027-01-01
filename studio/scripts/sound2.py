@@ -12,11 +12,11 @@ def c(f,x,db,n): X.add(fx,x,f/30,10**(db/20)); cues.append((round(f,1),n))
 def b(a,z,kind,db): d=(z-a)/30; X.add(bed,X.fade(X.tone(d+.06,kind,int(a)+3),.06,.12)*10**(db/20),a/30)
 # 8: the room goes quiet. 9: nothing but the pop
 b(0,S["8"][1],"class",-26); b(S["9"][0],C["pop1"]-9,"room",-30); b(C["pop1"],S["11"][0],"class",-20); b(S["11"][0],Ls[11][1]*30-3,"class",-26); b(C["land"]+4,S["14"][0]-8,"class",-16); b(C["breath"]+30,T,"room",-34)   # gaps are real silence: before both pops, after each question, before the breath
-c(C["shrug"]-3,X.cloth(8,.22),-22,"shrug"); c(C["pop1"]+2,X.pop(.86),9,"pop"); c(C["pop1"]+3,X.cloth(3,.3),-20,"clothes stretch")
+c(C["shrug"]-3,X.cloth(8,.22),-22,"shrug"); c(C["pop1"]+2,X.pop(.86),13,"pop"); c(C["pop1"]+3,X.cloth(3,.3),-20,"clothes stretch")
 # 10: the desk
 a=C["lift"]; c(a+1,X.thunk(),3,"knees hit the desk"); c(a+1,X.creak(.5,2,170),-9,"wood groans"); c(a+4,X.rattle(.5,6),-10,"desk rattles"); c(a+3,X.squeak(3),-24,"chair leg"); c(a+12,X.thunk(),-14,"chair falls")
 a=C["tip"]; c(a,X.creak(.4,5,230),-18,"desk tips")
-for i in range(5): c(a+4+i*1.7,X.tick(i),-15-i*.5,"pencil rolls"); c(a+14+i*2.3,X.clink(40+i,.45),-19-i,"pencil lands")
+for i in range(5): c(a-2+i*2.6,X.tick(i),-14-i*.5,"pencil rolls"); c(a+16+i*2.6,X.clink(40+i,.45),-15-i,"pencil lands")
 c(C["sip"],X.bubbles(.55,9),-17,"straw"); c(C["sip"]+13,X.gulp(),-22,"swallow")
 a=S["11"][0]; c(a+2,X.creak(.7,9,140),-25,"desk keeps rising"); c(round(Ls[11][1]*30)+2,X.tick(1),-17,"last pencil")
 # 12: biggest hit of the scene

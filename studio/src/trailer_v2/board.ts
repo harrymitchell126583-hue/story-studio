@@ -49,7 +49,7 @@ export const HAT: Outfit = { ...H, hair: "squashed" };
 export const DESK_UP = { dy: 2.17, dz: -0.5, noThings: 1, noChair: 1 }; // the desk sits on his head like a hat
 /** straw at mouth height */
 /** carton held under the chin, the straw runs up to the lips */
-export const sip = (p: Pen) => p.at(0, 0.13, 0, () => { juiceBox(p, [[0.14, -0.2], [0.14, -0.28], [0.1, -0.35]]); });
+export const sip = (p: Pen) => p.at(0, 0.13, 0, () => { juiceBox(p, [[0.13, -0.2], [0.13, -0.27], [0.16, -0.345]]); });
 export const BIG = grown(2.61), H4 = grown(1.8), GIANT = 1.72;
 const hatFace = (key: string, p: Pose, e: Face, x: Extra = {}, o: Partial<ActorSpec> = {}) => mk(key, HAT, hp, p, e, BIG, { extra: { cuffUp: 0.5, sleeveUp: 1, ...x }, ...o });
 export const BOARD: { line: number; who: string; text: string; note: string; f: () => F0 }[] = [

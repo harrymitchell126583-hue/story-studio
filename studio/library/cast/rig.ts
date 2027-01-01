@@ -503,7 +503,9 @@ const arm = (p: Pen, o: Outfit, sh: V2, A: Arm, hipv: V2, held: ((p: Pen) => voi
   const hand = () => p.at(wr[0] + Math.cos(ang) * 0.03, wr[1] + Math.sin(ang) * 0.03, ang, () => drawHand(p, A.hand, !!A.flip, held));
   if (p.v2) {
     const q = bendy(sh, el, wr), sk2 = far ? "#eadff2" : skin(p);
-    if (base) {
+    if (base && A.front && A.to[1] < -0.9) {
+      tube(p, strip(q, 0, 0.42), LW * 1.08, col, { hem: true, shine: 0.7 }); tube(p, strip(q, 0.4, 1), LW * 0.74, sk2, { core: 0.12 }); wrist(p, q, LW * 0.74, sk2); hand();
+    } else if (base) {
       tube(p, strip(q, 0.2, 1), LW * 0.74, sk2, { core: 0.12 }); wrist(p, q, LW * 0.74, sk2); hand(); const u = strip(q, 0, 0.42); tube(p, u, LW * 1.08, col, { hem: true, shine: 0.7 });
       const e = along(u, 0.9), w = LW * 0.5; p.line([[e.x - Math.sin(e.a) * w, e.y + Math.cos(e.a) * w], [e.x + Math.sin(e.a) * w, e.y - Math.cos(e.a) * w]], 0.012, dark(col, 0.42));
     } else {
@@ -569,8 +571,9 @@ const torso = (p: Pen, o: Outfit, yaw: number, br: number, lag: number) => {
       const m = at(0);
       if (o.top === "hoodie") { const x = m.x * 0.75, k = Math.max(0.35, cy); p.poly([[x - 0.17 * k, -0.42], [x + 0.17 * k, -0.42], [x + 0.27 * k, -0.24], [x + 0.27 * k, -0.06], [x - 0.27 * k, -0.06], [x - 0.27 * k, -0.24]], mixc(c, d, 0.35), 0.016); p.line([[x - 0.14 * k, -0.395], [x - 0.235 * k, -0.235]], 0.009, light(c, 0.4)); p.line([[x + 0.14 * k, -0.395], [x + 0.235 * k, -0.235]], 0.009, light(c, 0.4)); }
       if (o.top === "cardigan" || o.top === "blazer" || o.top === "vest") {
-        const x = m.x * 0.7, k = Math.max(0.3, cy), inner = o.top === "vest" ? o.accent! : o.top === "blazer" ? "#fff6ea" : "#fbe9c8";
+        const x = m.x * 0.7, k = Math.max(0.3, cy), inner = o.top === "vest" ? o.accent! : o.top === "blazer" ? (o.v2 && o.accent) || "#fff6ea" : "#fbe9c8";
         p.poly([[x - 0.23 * k, T - 0.05], [x + 0.23 * k, T - 0.05], [x + 0.02, o.top === "cardigan" ? -0.52 : -0.42], [x - 0.02, o.top === "cardigan" ? -0.52 : -0.42]], inner, 0.02);
+        if (o.top === "blazer" && o.v2 && o.accent) { for (let i = 0; i < 3; i++) p.ell(x, T + 0.27 + i * 0.13, 0.017, 0.017, "#fffaf0", 0.01); for (const q of [-1, 1]) p.poly([[x, T + 0.13], [x + q * 0.19 * k, T - 0.04], [x + q * 0.2 * k, T + 0.1], [x + q * 0.09 * k, T + 0.2]], light(inner, 0.3), 0.016); }
         if (o.top === "blazer") { for (const q of [-1, 1]) p.poly([[x + q * 0.23 * k, T - 0.02], [x + q * 0.31 * k, T + 0.27], [x + q * 0.2 * k, T + 0.31], [x + q * 0.235 * k, T + 0.37], [x + q * 0.02, -0.42]], light(c, 0.08), 0.018); }
         p.line([[x, -0.46], [x + 0.01, lo]], 0.018); for (let i = 0; i < 3; i++) p.ell(x + 0.055, -0.38 + i * 0.17, 0.024, 0.024, o.top === "blazer" ? "#f7c948" : "#fff3df", 0.012);
         for (const q of [-1, 1]) { const z = at(q * 0.72); if (z.c > 0.2) { p.rr(z.x - 0.09, -0.23, 0.18, 0.16, 0.03, mixc(c, d, 0.3), 0.014); } }

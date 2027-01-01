@@ -6,7 +6,7 @@ const C = (o: Outfit): Outfit => ({ ...o, v2: true });
 export const CAST2 = {
   hero: C({ ...CAST.hero, hair: "tuft", top: "overalls", topCol: "#f3952a", accent: "#fff2d6", pants: "#2f7f86", shoes: "#d9372f" }),
   theo: C({ name: "Theo", hair: "mop", hairCol: "#8a4b2a", top: "polo", topCol: "#7da65f", pants: "#6b6456", shoes: "#c98a3f", tall: 0.9 }),
-  porter: C({ ...CAST.teacher, name: "Miss Porter", topCol: "#86507a" }),
+  porter: C({ ...CAST.teacher, name: "Miss Porter", topCol: "#86507a", accent: "#efb44c" }),
   mom: C({ ...CAST.aunt, name: "Mom", hairCol: "#5b2f45", top: "cardigan", topCol: "#5aa596", pants: "#5d6f96", shoes: "#c9674f", earring: "#f7c948" }),
 };
 export type Cast2Name = keyof typeof CAST2;
