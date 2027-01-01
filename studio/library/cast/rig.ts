@@ -169,10 +169,11 @@ export const drawHand = (p: Pen, kind: HandPose, flip: boolean, held0?: (p: Pen)
       p.rr(-0.06, -0.15, 0.3, 0.3, 0.12, skin(p)); if (p.v2) p.line([[0.0, 0.095], [0.08, 0.1]], 0.045, "#ddd0ec");
       [-0.105, -0.036, 0.034, 0.104].forEach((y, i) => p.rr([0.105, 0.12, 0.118, 0.1][i], y - 0.041, 0.135, 0.082, 0.04, skin(p)));
       p.limb([[0.0, -0.085], [0.085, -0.005], [0.12, 0.035]], 0.085, skin(p));
-    } else if (kind === "hang") { // back of the hand below the rim, four fingers folded over the top, thumb hooked beside them
-      p.limb([[0.04, -0.1], [0.15, -0.165], [0.2, -0.17]], 0.082, skin(p)); palm(0.23, 0.29);
-      [-0.108, -0.036, 0.036, 0.108].forEach((y, i) => { const l = [0.3, 0.33, 0.325, 0.29][i]; finger(0.14, y * 0.95, l, y * 1.06, 0.086); p.line([[l - 0.062, y - 0.026], [l - 0.05, y], [l - 0.062, y + 0.026]], 0.013, p.ink, true); });
-      [-0.07, 0, 0.07].forEach((y) => p.line([[0.1, y], [0.135, y]], 0.012, p.ink, true));
+    } else if (kind === "hang") { // upright, seen from the side: a table edge at x = 0 passes between the fingers (on top) and the thumb (below)
+      p.limb([[0.1, 0.1], [0.02, 0.095], [-0.15, 0.085]], 0.088, skin(p));
+      p.limb([[0.12, -0.2], [0.03, -0.262], [-0.17, -0.256]], 0.086, skin(p));
+      p.rr(0.0, -0.235, 0.2, 0.4, 0.085, skin(p)); p.line([[0.165, -0.14], [0.168, 0.08]], 0.04, "#ddd0ec");
+      p.limb([[0.1, -0.16], [0.02, -0.2], [-0.24, -0.192]], 0.09, skin(p)); p.line([[-0.06, -0.222], [-0.05, -0.2], [-0.06, -0.18]], 0.013, p.ink, true); p.line([[-0.145, -0.22], [-0.135, -0.198], [-0.145, -0.178]], 0.013, p.ink, true);
     } else { // grab / hold: palm behind the object, fingers wrapped in front
       palm(0.24, 0.26);
       held?.(p);
