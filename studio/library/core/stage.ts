@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { BlendFunction, BloomEffect, EffectComposer, EffectPass, HueSaturationEffect, BrightnessContrastEffect, RenderPass } from "postprocessing";
 import { N8AOPostPass } from "n8ao";
 import { LensBlur } from "./lensblur";
+import type { FloorMirror } from "./gloss";
 import { Pen } from "./pen";
 import { drawCharacter, type Extra, type Face, type Outfit, type Pose } from "../cast/rig";
 import type { V3 } from "./util";
@@ -12,7 +13,7 @@ export type ActorSpec = { key: string; outfit: Outfit; pose: Pose; face: Face; e
 /** any flat drawing in the world: hands, paper, insert art. Size in metres, drawn in a w x h unit space centred on 0,0 */
 export type CardSpec = { key: string; pos: V3; w: number; h: number; draw: (p: Pen) => void; shadow?: boolean; tilt?: number; order?: number; roll?: number; px?: number; lit?: boolean };
 export type Light = { sun: V3; sunCol: string; sunI: number; sky: string; ground: string; hemiI: number; tint: V3; shadowR: number; center?: V3; fog?: [string, number, number]; bg?: string; ao?: number; bloom?: number };
-export interface SetDef { group: THREE.Object3D; light: Light; update?: (f: number, a: Record<string, number>) => void }
+export interface SetDef { group: THREE.Object3D; light: Light; /** polished floor, opt-in */ mirror?: FloorMirror; update?: (f: number, a: Record<string, number>) => void }
 
 const AW = 3.4, AH = 4.5, GROUND = 0.35; // actor canvas in head units
 class Card {
@@ -81,6 +82,7 @@ export class Engine {
     const fd = c.getWorldDirection(new THREE.Vector3()), fp = new THREE.Vector3(...(cam.focus ?? cam.look)); this.lens.focus = Math.max(0.2, fp.sub(c.position).dot(fd)); this.lens.cInf = (cam.blur ?? 0) + blurAdd;
     this.bloom.intensity = L.bloom ?? 0.45; this.ao.configuration.intensity = L.ao ?? 2.2; this.ao.configuration.aoRadius = args.aoR ?? 0.55;
     c.near = args.near ?? 0.1; c.updateProjectionMatrix();
+    S.mirror?.render(this.gl, this.scene, c, [this.blobMat]);
     this.composer.render(0);
   }
 }

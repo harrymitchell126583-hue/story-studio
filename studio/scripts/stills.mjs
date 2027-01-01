@@ -6,7 +6,7 @@ const [id, prefix, frames, scale = "0.5", props = "{}"] = process.argv.slice(2);
 const outDir = path.join(os.tmpdir(), "whatif-bundle-" + process.pid);
 const list = frames.split(",").flatMap((s) => { const m = s.match(/^(\d+)-(\d+)\/(\d+)$/); if (!m) return [Number(s)]; const o = []; for (let f = +m[1]; f <= +m[2]; f += +m[3]) o.push(f); return o; });
 const inputProps = JSON.parse(props), chromiumOptions = { gl: "angle" };
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), outDir });
+const serveUrl = await bundle({ entryPoint: path.resolve(process.env.ENTRY || "src/index.ts"), outDir });
 const browser = await openBrowser("chrome", { chromiumOptions });
 const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions, puppeteerInstance: browser });
 const seen = new Set();
