@@ -13,6 +13,11 @@ def b(a,z,kind,db): d=(z-a)/30; X.add(bed,X.fade(X.tone(d+.06,kind,int(a)+3),.06
 # 8: the room goes quiet. 9: nothing but the pop
 b(0,S["8"][1],"class",-26); b(S["9"][0],C["pop1"]-9,"room",-30); b(C["pop1"],S["11"][0],"class",-20); b(S["11"][0],Ls[11][1]*30-3,"class",-26); b(C["land"]+4,S["14"][0]-8,"class",-16); b(C["breath"]+30,T,"room",-34)   # gaps are real silence: before both pops, after each question, before the breath
 c(C["shrug"]-3,X.cloth(8,.22),-22,"shrug"); c(C["pop1"]+2,X.pop(.86),13,"pop"); c(C["pop1"]+3,X.cloth(3,.3),-20,"clothes stretch")
+# 8: her pen taps until the word, then his tuft springs up. 11: the pen knocks on the desk
+i=7
+while i<C["word"]-5: c(i,X.tick(1),-19,"pen taps her palm"); i+=10
+c(C["word"]+5,X.pop(1.5)*.5,-17,"tuft springs up")
+c(C["ask"],X.clink(3,.9),-13,"pen on the desk"); c(C["ask"]+7,X.clink(3,.9),-14,"pen on the desk")
 # 10: the desk
 a=C["lift"]; c(a+1,X.thunk(),3,"knees hit the desk"); c(a+1,X.creak(.5,2,170),-9,"wood groans"); c(a+4,X.rattle(.5,6),-10,"desk rattles"); c(a+3,X.squeak(3),-24,"chair leg"); c(a+12,X.thunk(),-14,"chair falls")
 a=C["tip"]; c(a,X.creak(.4,5,230),-18,"desk tips")
@@ -20,9 +25,11 @@ for i in range(5): c(a-2+i*2.6,X.tick(i),-18-i*.5,"pencil rolls"); c(a+16+i*2.6,
 c(C["sip"],X.bubbles(.55,9),-17,"straw"); c(C["sip"]+13,X.gulp(),-22,"swallow")
 a=S["11"][0]; c(a+2,X.creak(.7,9,140),-25,"desk keeps rising"); c(round(Ls[11][1]*30)+2,X.tick(1),-17,"last pencil")
 # 12: biggest hit of the scene
-a=C["pop2"]; z=C["land"]; c(a+2,X.pop(.62),4,"deep pop"); c(a+2,X.whoosh(.3,250,2600,4),-5,"desk flies up, Theo with it"); c(z,X.clang(),-2,"desk lands on his head"); c(z,X.thunk(),8,"thud"); c(z,X.pop(.45)*.6,5,"low body of the hit"); c(z+2,X.rattle(.7,3),-7,"desk settles"); c(z+5,X.whoosh(.35,500,2400,7),-17,"class gasps")
-a=C["hang"]; c(a+3,X.creak(.5,11,210),-20,"desk sways"); [c(a+4+i*6,X.cloth(20+i,.12),-22,"legs kick") for i in range(3)]; c(a+31,X.bubbles(.4,12),-12,"one calm sip"); c(a+44,X.gulp(),-17,"swallow")
-c(C["drop"]+1,X.cloth(31,.2),-20,"Theo lets go"); c(C["drop"]+10,X.thunk(),-9,"Theo lands"); c(C["breath"]+3,X.bp(X.nz(.8,31),500,2600)*np.sin(np.pi*np.linspace(0,1,int(.8*SR))**1.4)**2*.5,-12,"breath in")
+a=C["pop2"]; z=C["land"]; c(a+2,X.pop(.62),4,"deep pop"); c(a+2,X.whoosh(.3,250,2600,4),-5,"desk flies up, Theo with it"); c(a-28,X.creak(.35,8,190),-21,"desk starts to rise"); c(a-9,X.thunk(),-20,"Theo takes hold")
+bt=X.t_(.42); boom=np.sin(X.TAU*(58*bt+34*.05*(1-np.exp(-bt/.05))))*np.exp(-bt/.13)*np.minimum(1,bt/.002)
+c(z,X.clang(),0,"desk lands on his head"); c(z,X.thunk(),10,"thud"); c(z,X.pop(.45)*.6,7,"low body of the hit"); c(z,np.tanh(2.2*boom),9,"weight of the desk"); c(z,np.tanh(3*X.thunk()),9,"body of the thud"); c(z+2,X.rattle(.7,3),-7,"desk settles"); c(z+5,X.whoosh(.35,500,2400,7),-17,"class gasps")
+a=C["hang"]; d=C["drop"]; c(a+1,X.creak(.5,11,150),-9,"desk tips under Theo"); [c(a+4+i*6,X.cloth(20+i,.12),-20,"legs kick") for i in range(3)]; c(a+12,X.thunk(),-4,"hand catches the desk leg"); c(a+13,X.rattle(.25,4),-15,"desk levels"); c(a+27,X.bubbles(.4,12),-12,"one calm sip"); c(d+1,X.cloth(31,.2),-18,"Theo lets go"); c(d+10,X.thunk(),-3,"Theo lands"); c(d+13,X.gulp(),-17,"swallow")
+c(C["breath"]+3,X.bp(X.nz(.8,31),500,2600)*np.sin(np.pi*np.linspace(0,1,int(.8*SR))**1.4)**2*.5,-12,"breath in")
 # score, original: 110 bpm, C major plucks and marimba; one low held note for the suspicion
 B=60/110; n=lambda m:440*2**((m-69)/12); CH=[(45,[64,69,72]),(50,[65,69,74]),(41,[65,69,72]),(43,[62,67,71])]; MEL=[72,None,76,74,None,77,76,None,79,None,77,76,None,81,79,76]
 def pad(m,t0,t1,g):

@@ -32,7 +32,7 @@ export const at = (c: Cam, sx: number, sy: number, d: number, s: number, o: Outf
   const th = Math.tan((c.fov * Math.PI) / 360), D = s / (2 * th * (16 / 9) * d), a = (sx - 0.5) * 2 * th * (16 / 9) * D, b = (0.5 - sy) * 2 * th * D;
   return [0, 1, 2].map((i) => c.pos[i] + F[i] * D + R[i] * a + U[i] * b - (i === 1 ? headH(o, p) * s : 0)) as V3;
 };
-const V2 = (p: Pen, f: () => void) => { p.g.lineCap = "butt"; const a = p.v2, b = p.ink, c = p.ol; p.v2 = true; p.ink = "#220763"; p.ol = 0.021; f(); p.v2 = a; p.ink = b; p.ol = c; };
+export const V2 = (p: Pen, f: () => void) => { p.g.lineCap = "butt"; const a = p.v2, b = p.ink, c = p.ol; p.v2 = true; p.ink = "#220763"; p.ol = 0.021; f(); p.v2 = a; p.ink = b; p.ol = c; };
 const lunch = (p: Pen) => p.at(0.13, 0.2, 0, () => { p.line([[-0.13, -0.17], [-0.13, -0.27], [0.13, -0.27], [0.13, -0.17]], 0.07, p.ink); p.line([[-0.13, -0.17], [-0.13, -0.27], [0.13, -0.27], [0.13, -0.17]], 0.034, "#fff2d6"); p.rr(-0.3, -0.18, 0.6, 0.4, 0.06, "#d9372f"); p.rr(-0.3, -0.18, 0.6, 0.12, 0.05, "#ef6a5c", 0.014); p.line([[-0.3, 0.0], [0.3, 0.0]], 0.02); p.rr(-0.05, -0.04, 0.1, 0.09, 0.02, "#f0b53c", 0.014); p.line([[-0.24, -0.12], [-0.08, -0.12]], 0.02, "#ffd6cc"); });
 const sleeve = (p: Pen, c: string, x0: number, x1: number, w: number) => { const B = (y: number, h: number, q: string) => { p.g.fillStyle = q; p.g.fillRect(x0, y, x1 - x0, h); }; B(-w / 2 - 0.02, w + 0.04, p.ink); B(-w / 2, w, c); B(w * 0.08, w * 0.42, dark(c, 0.18)); B(-w * 0.36, w * 0.09, light(c, 0.3)); };
 const openHand = (p: Pen) => V2(p, () => p.at(-0.08, 0.02, -0.12, () => { sleeve(p, M.topCol, -1.2, -0.2, 0.36); p.rr(-0.25, -0.2, 0.12, 0.4, 0.03, "#fff6ea"); p.at(-0.12, 0, 0, () => drawHand(p, "open", true, undefined, 1.45)); }));

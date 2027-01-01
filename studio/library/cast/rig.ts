@@ -57,8 +57,8 @@ export type FaceName = keyof typeof FACES;
 export const mixFace = (a: Face, b: Face, t: number): Face => { const o = {} as Face; (Object.keys(base) as (keyof Face)[]).forEach((k) => (o[k] = lerp(a[k], b[k], t))); return o; };
 
 // ---------- pose ----------
-export type HandPose = "open" | "fist" | "point" | "grab" | "hold" | "relax";
-export type Arm = { to: V2; bend: number; hand: HandPose; ha?: number; front?: boolean; flip?: boolean };
+export type HandPose = "open" | "fist" | "point" | "grab" | "hold" | "relax" | /* fingers hooked over an edge */ "hang";
+export type Arm = { to: V2; bend: number; hand: HandPose; ha?: number; front?: boolean; flip?: boolean; /** arm length factor, for a body hanging from its hand */ len?: number };
 export type Leg = { to: V2; bend: number; toe?: number };
 export type Pose = {
   hip: V2; lean: number; head: number; nod: number; yaw: number; headYaw: number;
@@ -70,7 +70,7 @@ export const STAND: Pose = {
   L: { to: [-0.56, -0.08], bend: 1, hand: "relax" }, R: { to: [0.56, -0.08], bend: -1, hand: "relax" },
   LL: { to: [-0.19, 0], bend: 1 }, RL: { to: [0.19, 0], bend: -1 },
 };
-const mixArm = (a: Arm, b: Arm, t: number): Arm => ({ ...(t < 0.5 ? a : b), to: [lerp(a.to[0], b.to[0], t), lerp(a.to[1], b.to[1], t)], bend: lerp(a.bend, b.bend, t), ha: a.ha === undefined && b.ha === undefined ? undefined : lerp(a.ha ?? 0, b.ha ?? 0, t) });
+const mixArm = (a: Arm, b: Arm, t: number): Arm => ({ ...(t < 0.5 ? a : b), to: [lerp(a.to[0], b.to[0], t), lerp(a.to[1], b.to[1], t)], bend: lerp(a.bend, b.bend, t), ha: a.ha === undefined && b.ha === undefined ? undefined : lerp(a.ha ?? 0, b.ha ?? 0, t), ...(a.len || b.len ? { len: lerp(a.len ?? 1, b.len ?? 1, t) } : {}) });
 const mixLeg = (a: Leg, b: Leg, t: number): Leg => ({ to: [lerp(a.to[0], b.to[0], t), lerp(a.to[1], b.to[1], t)], bend: lerp(a.bend, b.bend, t), toe: lerp(a.toe ?? 0, b.toe ?? 0, t) });
 export const mixPose = (a: Pose, b: Pose, t: number): Pose => ({
   hip: [lerp(a.hip[0], b.hip[0], t), lerp(a.hip[1], b.hip[1], t)], lean: lerp(a.lean, b.lean, t), head: lerp(a.head, b.head, t), nod: lerp(a.nod, b.nod, t),
@@ -169,6 +169,10 @@ export const drawHand = (p: Pen, kind: HandPose, flip: boolean, held0?: (p: Pen)
       p.rr(-0.06, -0.15, 0.3, 0.3, 0.12, skin(p)); if (p.v2) p.line([[0.0, 0.095], [0.08, 0.1]], 0.045, "#ddd0ec");
       [-0.105, -0.036, 0.034, 0.104].forEach((y, i) => p.rr([0.105, 0.12, 0.118, 0.1][i], y - 0.041, 0.135, 0.082, 0.04, skin(p)));
       p.limb([[0.0, -0.085], [0.085, -0.005], [0.12, 0.035]], 0.085, skin(p));
+    } else if (kind === "hang") { // back of the hand below the rim, four fingers folded over the top, thumb hooked beside them
+      p.limb([[0.04, -0.1], [0.15, -0.165], [0.2, -0.17]], 0.082, skin(p)); palm(0.23, 0.29);
+      [-0.108, -0.036, 0.036, 0.108].forEach((y, i) => { const l = [0.3, 0.33, 0.325, 0.29][i]; finger(0.14, y * 0.95, l, y * 1.06, 0.086); p.line([[l - 0.062, y - 0.026], [l - 0.05, y], [l - 0.062, y + 0.026]], 0.013, p.ink, true); });
+      [-0.07, 0, 0.07].forEach((y) => p.line([[0.1, y], [0.135, y]], 0.012, p.ink, true));
     } else { // grab / hold: palm behind the object, fingers wrapped in front
       palm(0.24, 0.26);
       held?.(p);
@@ -497,7 +501,7 @@ const leg = (p: Pen, o: Outfit, hip: V2, L: Leg, yaw: number, cuff: number, far:
 
 const wrist = (p: Pen, q: V2[], w: number, c: string) => { stroke(p, strip(q, 0.9, 1), w + p.ol, p.ink); stroke(p, strip(q, 0.84, 1), w - p.ol, c); };
 const arm = (p: Pen, o: Outfit, sh: V2, A: Arm, hipv: V2, held: ((p: Pen) => void) | undefined, far: boolean, up = 0) => {
-  const tgt: V2 = [hipv[0] + A.to[0], hipv[1] + A.to[1]], al = o.v2 ? 1.08 : 1, [el, wr] = ik(sh, tgt, UA * al, FA * al, A.bend);
+  const tgt: V2 = [hipv[0] + A.to[0], hipv[1] + A.to[1]], al = (o.v2 ? 1.08 : 1) * (A.len ?? 1), [el, wr] = ik(sh, tgt, UA * al, FA * al, A.bend);
   const base = o.top === "polo" || o.top === "tee" || o.top === "stripe" || o.top === "vest", col0 = o.top === "vest" || o.top === "vneck" ? o.accent! : o.topCol, col = far ? dark(col0, 0.14) : col0, sk = far ? LAV : WHITE;
   const ang = A.ha ?? Math.atan2(wr[1] - el[1], wr[0] - el[0]);
   const hand = () => p.at(wr[0] + Math.cos(ang) * 0.03, wr[1] + Math.sin(ang) * 0.03, ang, () => drawHand(p, A.hand, !!A.flip, held));
