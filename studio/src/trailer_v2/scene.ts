@@ -73,7 +73,7 @@ const S: ((t: number, n: number, g: number) => Shot)[] = [
   },
   // 11. she stays put, only her eyes follow the desk
   (t, n, g) => {
-    const cam = move(t / n, { pos: [1.42, 1.0, 1.08], look: [-1.6, 1.2, 0.95], fov: 47 }, { pos: [1.28, 1.03, 1.03], look: [-1.6, 1.23, 0.95], fov: 46.5, blur: 1.5, focus: [-1.4, 1.2, 1] }), rise = keys(t, [[0, 0.42], [n * 0.8, 0.56]], easeInOut) + 0.012 * wob(t, 13), h = P({ yaw: -0.85 }, [-0.62, -0.72, 1, "open", -2.3, true, true], [0.2, -0.05, -1]);
+    const cam = move(t / n, { pos: [1.42, 1.0, 1.08], look: [-1.6, 1.2, 0.95], fov: 47 }, { pos: [1.28, 1.03, 1.03], look: [-1.6, 1.23, 0.95], fov: 46.5, blur: 1.5, focus: [-1.4, 1.2, 1] }), rise = keys(t, [[0, 0.42], [n * 0.8, 0.56]], easeInOut) + 0.022 * wob(t, 15), h = P({ yaw: -0.85 }, [-0.62, -0.72, 1, "open", -2.3, true, true], [0.2, -0.05, -1]);
     return { cam, args: { ...near, dy: rise, dz: 0.22, drx: -0.05 + 0.01 * wob(t, 19), noChair: 1 }, actors: [live(g, 1, mk("porter", PO, [-1.55, 0, 1.75], P({ yaw: 1.05, head: keys(t, [[4, 0], [16, 0.04]]) }, [-0.1, -0.52, 1, "fist", 0.3], [0.16, -0.5, -1, "fist", 2.9]), talk(g, 11, faces(t, [[0, X("deadpan", { mc: -0.3, lx: 0.7, ly: 0.7 })], [6, X("deadpan", { mc: -0.35, lx: 0.7, ly: -0.1, br: 0.05 }), 10]]), 0.5), PS), 0.4), live(g, 2, mk("hero", H, [-1.55, 0, 0.05], h, faces(t, [[0, X("sincere", { lx: -0.6, mc: -0.2 })], [n * 0.45, X("sincere", { lx: 0.5, ly: 0.3, mc: -0.25 }), 4], [n * 0.75, X("sincere", { lx: -0.6, mc: -0.2 }), 4]]), H4, { extra: { cuffUp: 0.6, sleeveUp: 1 } }))] };
   },
   // 12. "What desk?", then the desk is a hat
@@ -94,7 +94,7 @@ const S: ((t: number, n: number, g: number) => Shot)[] = [
   (t, n, g) => {
     const cam = move(easeInOut(t / n), { pos: [-1.45, 1.94, 2.2], look: [-1.55, 2.0, -0.1], fov: 36.5 }, { pos: [-1.46, 1.96, 1.98], look: [-1.55, 2.03, -0.1], fov: 35.5, blur: 3, focus: hp }), b0 = CUE.breath - SHOTS[8].a, br = keys(t, [[b0, 0], [b0 + 18, 1], [b0 + 26, 1], [b0 + 46, 0]], easeInOut), open = part(14, 0.5) - START - SHOTS[8].a;
     const hands: [Parameters<typeof P>[1], Parameters<typeof P>[2]] = [[-0.46, -0.03 - br * 0.05, 1], [0.46, -0.03 - br * 0.05, -1]];
-    const f = faces(t, [[0, X("innocent", { mo: 0.05, mw: 0.7, lx: 0.3 })], [6, X("sincere", { mc: -0.1, ly: 0.5 }), 8], [b0 + 4, X("shut", { mc: -0.25, mw: 0.5, al: -0.3, ar: -0.3, bl: 0.05, br: 0.05 }), 6], [open, X("sincere", { ly: 0.1, lx: 0.1, mc: -0.15, al: -0.25, ar: -0.25, mw: 0.5 }), 9]]);
+    const f = faces(t, [[0, X("sincere", { mc: -0.1, lx: 0.45, ly: 0.1, mw: 0.5 })], [5, X("sincere", { mc: -0.15, lx: 0, ly: 0.5, mw: 0.5 }), 5], [b0 + 4, X("shut", { mc: -0.25, mw: 0.5, al: -0.3, ar: -0.3, bl: 0.05, br: 0.05 }), 6], [open, X("sincere", { ly: 0.1, lx: 0.1, mc: -0.15, al: -0.25, ar: -0.25, mw: 0.5 }), 9]]);
     const a = mk("hero", HAT, hp, P({ breathe: br * 3.2, head: 0.03 * br, stretch: 1 + br * 0.008 }, ...hands), f, BIG, { extra: { cuffUp: 0.5, sleeveUp: 1 } });
     return { cam, args: { ...near, ...DESK_UP, dy: hatDy(BIG, 1 + br * 0.008), drz: 0.006 * wob(t, 40) }, actors: [live(g, 2, a, 0.3)] };
   },

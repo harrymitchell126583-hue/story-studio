@@ -12,7 +12,7 @@ export type Cam = { pos: V3; look: V3; fov: number; roll?: number; focus?: V3; b
 export type ActorSpec = { key: string; outfit: Outfit; pose: Pose; face: Face; extra?: Extra; pos: V3; /** metres per head width */ s?: number; tilt?: number; noShadow?: boolean; noBlob?: boolean; blobY?: number; order?: number; mirror?: boolean; roll?: number };
 /** any flat drawing in the world: hands, paper, insert art. Size in metres, drawn in a w x h unit space centred on 0,0 */
 export type CardSpec = { key: string; pos: V3; w: number; h: number; draw: (p: Pen) => void; shadow?: boolean; tilt?: number; order?: number; roll?: number; px?: number; lit?: boolean };
-export type Light = { sun: V3; sunCol: string; sunI: number; sky: string; ground: string; hemiI: number; tint: V3; shadowR: number; center?: V3; fog?: [string, number, number]; bg?: string; ao?: number; bloom?: number };
+export type Light = { sun: V3; sunCol: string; sunI: number; sky: string; ground: string; hemiI: number; tint: V3; shadowR: number; center?: V3; fog?: [string, number, number]; bg?: string; ao?: number; bloom?: number; /** colour strength, opt-in; 0.05 when left out */ sat?: number };
 export interface SetDef { group: THREE.Object3D; light: Light; /** polished floor, opt-in */ mirror?: FloorMirror; update?: (f: number, a: Record<string, number>) => void }
 
 const AW = 3.4, AH = 4.5, GROUND = 0.35; // actor canvas in head units
@@ -32,7 +32,7 @@ const blobTex = () => { const c = document.createElement("canvas"); c.width = c.
 
 export class Engine {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 900); sun = new THREE.DirectionalLight(); hemi = new THREE.HemisphereLight();
-  composer: EffectComposer; ao: any; lens = new LensBlur({ maxCoC: 26, nearScale: 1.1 }); bloom: BloomEffect; cards = new Map<string, Card>(); blobs: THREE.Mesh[] = []; blobMat: THREE.MeshBasicMaterial; sets = new Map<string, SetDef>(); H: number;
+  composer: EffectComposer; ao: any; lens = new LensBlur({ maxCoC: 26, nearScale: 1.1 }); bloom: BloomEffect; hue = new HueSaturationEffect({ saturation: 0.05 }); cards = new Map<string, Card>(); blobs: THREE.Mesh[] = []; blobMat: THREE.MeshBasicMaterial; sets = new Map<string, SetDef>(); H: number;
   constructor(public gl: THREE.WebGLRenderer, w: number, h: number, public makers: Record<string, () => SetDef>) {
     this.H = h; gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); gl.setOpaqueSort((a: any, b: any) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.id - b.id); // creation order inside a set, never load order
      gl.setSize(w, h, false);
@@ -43,7 +43,7 @@ export class Engine {
     this.ao = new N8AOPostPass(this.scene, this.cam, w, h); Object.assign(this.ao.configuration, { aoRadius: 0.55, distanceFalloff: 0.6, intensity: 2.2, color: new THREE.Color("#2b1a55"), gammaCorrection: false, accumulate: false, transparencyAware: false, aoSamples: 24, denoiseSamples: 8, denoiseRadius: 10 }); this.ao.autoDetectTransparency = false; this.composer.addPass(this.ao);
     this.composer.addPass(new EffectPass(this.cam, this.lens.pre)); this.composer.addPass(new EffectPass(this.cam, this.lens.main));
     this.bloom = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.02, luminanceSmoothing: 0.25, mipmapBlur: true, levels: 6, radius: 0.65 });
-    this.composer.addPass(new EffectPass(this.cam, this.bloom, new HueSaturationEffect({ saturation: 0.05 }), new BrightnessContrastEffect({ contrast: 0.04, brightness: 0 })));
+    this.composer.addPass(new EffectPass(this.cam, this.bloom, this.hue, new BrightnessContrastEffect({ contrast: 0.04, brightness: 0 })));
   }
   private card(k: string) { let c = this.cards.get(k); if (!c) this.cards.set(k, (c = new Card(this.scene))); c.used = true; return c; }
   private face(o: THREE.Object3D, pos: THREE.Vector3, tilt: number, roll: number) { const d = this.cam.position.clone().sub(pos), a = Math.atan2(d.x, d.z), e = Math.atan2(d.y, Math.hypot(d.x, d.z)); o.rotation.set(-e * tilt, a, roll, "YXZ"); return a; }
@@ -80,7 +80,7 @@ export class Engine {
     }
     this.cards.forEach((q) => { if (!q.used) q.mesh.visible = q.caster.visible = false; });
     const fd = c.getWorldDirection(new THREE.Vector3()), fp = new THREE.Vector3(...(cam.focus ?? cam.look)); this.lens.focus = Math.max(0.2, fp.sub(c.position).dot(fd)); this.lens.cInf = (cam.blur ?? 0) + blurAdd;
-    this.bloom.intensity = L.bloom ?? 0.45; this.ao.configuration.intensity = L.ao ?? 2.2; this.ao.configuration.aoRadius = args.aoR ?? 0.55;
+    this.bloom.intensity = L.bloom ?? 0.45; this.hue.saturation = L.sat ?? 0.05; this.ao.configuration.intensity = L.ao ?? 2.2; this.ao.configuration.aoRadius = args.aoR ?? 0.55;
     c.near = args.near ?? 0.1; c.updateProjectionMatrix();
     S.mirror?.render(this.gl, this.scene, c, [this.blobMat]);
     this.composer.render(0);

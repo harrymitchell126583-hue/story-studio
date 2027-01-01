@@ -113,5 +113,5 @@ export const makeClass2 = (): SetDef => {
     const k = a.pens ?? 0; pens.forEach((g, i) => { g.visible = k > 0; g.position.set(HERO[0] + (a.dx ?? 0) + (a.px ?? 0.62) + i * 0.1 * k, (a.py ?? 0.7) - i * i * 0.05 * k, HERO[2] + 0.28 - i * 0.05); g.rotation.set(0.3 * i, 0, 1.1 + i * 0.75); });
     const t = a.boom ?? 0; chunks.forEach((m, i) => { m.visible = t > 0; const q = i * 2.39996, sp = 0.6 + rnd(i, 4) * 0.8, r = HOLE * 0.85 + t * sp * 2.6; m.position.set(hx + Math.cos(q) * r, (a.boomY ?? 3.6) + t * (0.6 + rnd(i, 5) * 2.4) - t * t * 1.6, hz + Math.sin(q) * r); m.rotation.set(rnd(i, 6) * 6 * t, q, rnd(i, 7) * 5 * t); });
   };
-  return { group: G, mirror, update, light: { sun: [-0.86, 0.5, 0.36], sunCol: "#ffe2a8", sunI: 5.0, sky: "#f5eff5", ground: "#dbcbcc", hemiI: 2.45, tint: [1, 0.98, 0.985], shadowR: 9, center: [-0.5, 1, 0], fog: ["#f3e4d0", 18, 80], ao: 2.5, bloom: 0.7 } };
+  return { group: G, mirror, update, light: { sun: [-0.86, 0.5, 0.36], sunCol: "#ffe2a8", sunI: 5.0, sky: "#f5eff5", ground: "#dbcbcc", hemiI: 2.45, tint: [1, 0.98, 0.985], shadowR: 9, center: [-0.5, 1, 0], fog: ["#f3e4d0", 18, 80], ao: 2.5, bloom: 0.7, sat: 0.2 } };
 };
