@@ -7,6 +7,7 @@ import { FACES2, mixPose, pose, type Arm, type Extra, type Face, type HandPose, 
 import type { ActorSpec, Cam, CardSpec } from "../../library/core/stage";
 import type { Pen } from "../../library/core/pen";
 import { gy } from "../../library/film/sets";
+import { act, glide } from "./act";
 import { backOut, blink, clamp, easeIn, easeInOut, easeOut, keys, lerp, rnd, shake, wob, type V2, type V3 } from "../../library/core/util";
 export { backOut, clamp, easeIn, easeInOut, easeOut, keys, lerp, rnd, shake, wob, faceAt, juiceBox, CLASS, gy };
 export type { Cam, CardSpec, Face, Pose, Pen, V2, V3, ActorSpec };
@@ -82,8 +83,9 @@ export const makeAt = (S: Shot[]) => { const Q = plan(S), env = voice.env as num
   let i = 0; while (i + 1 < Q.length && Q[i + 1].a <= f) i++; const s = Q[i], c: Ctx = { t: f - s.a, d: s.b - s.a, f, at: (u, l = s.l) => { const [a, b] = Lf(l); return lerp(a, b, u) - s.a; } }, o = s.fn(c);
   const L = lines.find((q) => f >= q.a * 30 - 1 && f <= q.b * 30 + 1), who = L ? KEY[WHO[L.l]] : undefined, e = env[f] ?? 0, g: Record<string, number> = { ...(o.g ?? {}) };
   for (const k in o.p ?? {}) o.p![k].forEach((n, j) => (g[`@${k}.${j}`] = n));
-  const actors = (o.a ?? []).map((a, j) => { const sd = j + a.key.length * 3, asleep = a.face.open < 0.1, talk = !!who?.includes(a.key) && !asleep, m = talk ? clamp(e * 1.1) : 0, fc: Face = { ...a.face, open: asleep || a.face.happy ? a.face.open : a.face.open * blink(f, sd) }; if (talk) { fc.mo = Math.max(fc.mo * 0.4, m * 0.72); fc.mw = Math.max(0.5, fc.mw * (0.86 + 0.14 * m)); } return { ...a, face: fc, pose: { ...a.pose, breathe: a.pose.breathe + 0.5 + (asleep ? 1.6 : 0.5) * wob(f, asleep ? 84 : 72, rnd(sd)), head: a.pose.head + (talk ? 0.035 * wob(f, 19) * m : 0.008 * wob(f, 110, rnd(sd, 2))), nod: a.pose.nod - m * 0.05 } }; });
-  return { set: s.set, cam: o.cam, actors, cards: o.c, args: g, blurAdd: o.blurAdd }; }; };
+  const near = (d: number) => s.fn({ ...c, t: clamp(c.t + d, 0, c.d - 1) }).a ?? [], acted = act(o.a ?? [], f, s.a, s.b, i, who, !who, near);
+  const actors = acted.map((a, j) => { const sd = j + a.key.length * 3, asleep = a.face.open < 0.1, talk = !!who?.includes(a.key) && !asleep, m = talk ? clamp(e * 1.1) : 0, fc: Face = { ...a.face, open: asleep || a.face.happy ? a.face.open : a.face.open * blink(f, sd) }; if (talk) { fc.mo = Math.max(fc.mo * 0.4, m * 0.72); fc.mw = Math.max(0.5, fc.mw * (0.86 + 0.14 * m)); } return { ...a, face: fc, pose: { ...a.pose, breathe: a.pose.breathe + 0.5 + (asleep ? 1.6 : 0.5) * wob(f, asleep ? 84 : 72, rnd(sd)), head: a.pose.head + (talk ? 0.035 * wob(f, 19) * m : 0.008 * wob(f, 110, rnd(sd, 2))), nod: a.pose.nod - m * 0.05 } }; });
+  return { set: s.set, cam: glide(o.cam, c.t, c.d, i, (d) => s.fn({ ...c, t: clamp(c.t + d, 0, c.d - 1) }).cam), actors, cards: o.c, args: g, blurAdd: o.blurAdd }; }; };
 // ---------- movement of falling things ----------
 /** height: waits at y0, falls from t0, stops dead at y1, hangs until t1, then drops to y2 */
 export const drop = (t: number, t0: number, y0: number, y1: number, t1: number, y2: number, n = 9, n2 = 8) => (t < t0 ? y0 : t < t0 + n ? lerp(y0, y1, easeIn((t - t0) / n)) : t < t1 ? y1 + shake(t - t0 - n, 0.03, 7) + 0.004 * Math.sin(t * 1.7) : t < t1 + n2 ? lerp(y1, y2, ((t - t1) / n2) ** 2) : y2);
