@@ -11,7 +11,7 @@ import type { V3 } from "./util";
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number; focus?: V3; blur?: number };
 export type ActorSpec = { key: string; outfit: Outfit; pose: Pose; face: Face; extra?: Extra; pos: V3; /** metres per head width */ s?: number; tilt?: number; noShadow?: boolean; noBlob?: boolean; blobY?: number; order?: number; mirror?: boolean; roll?: number };
 /** any flat drawing in the world: hands, paper, insert art. Size in metres, drawn in a w x h unit space centred on 0,0 */
-export type CardSpec = { key: string; pos: V3; w: number; h: number; draw: (p: Pen) => void; shadow?: boolean; tilt?: number; order?: number; roll?: number; px?: number; lit?: boolean };
+export type CardSpec = { key: string; pos: V3; w: number; h: number; draw: (p: Pen) => void; shadow?: boolean; tilt?: number; /** lies on the ground, x to the right, drawing-down toward +z */ flat?: boolean; order?: number; roll?: number; px?: number; lit?: boolean };
 export type Light = { sun: V3; sunCol: string; sunI: number; sky: string; ground: string; hemiI: number; tint: V3; shadowR: number; center?: V3; fog?: [string, number, number]; bg?: string; ao?: number; bloom?: number; /** colour strength, opt-in; 0.05 when left out */ sat?: number };
 export interface SetDef { group: THREE.Object3D; light: Light; /** polished floor, opt-in */ mirror?: FloorMirror; update?: (f: number, a: Record<string, number>) => void }
 
@@ -76,7 +76,7 @@ export class Engine {
       const p = new THREE.Vector3(...a.pos), pw = a.px ?? Math.min(3000, Math.max(64, pxPerM(p) * a.w * 1.2)), S0 = 2 ** (Math.ceil(Math.log2(pw) * 3) / 3) / a.w;
       const q = this.card(`${a.key}@${Math.round(S0 * 100)}`);
       q.size(a.w * S0, a.h * S0); const g = q.pen.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, q.w, q.h); g.setTransform(S0, 0, 0, S0, q.w / 2, q.h / 2); g.lineJoin = "round"; q.pen.ol = 0.026; a.draw(q.pen); q.tex.dispose(); q.tex.needsUpdate = true;
-      this.face(q.mesh, p, a.tilt ?? 1, a.roll ?? 0); q.mesh.position.copy(p); q.mesh.scale.set(a.w, a.h, 1); q.mesh.visible = true; q.mesh.renderOrder = a.order ?? 0; q.mat.color.setRGB(...L.tint); q.caster.visible = !!a.shadow; q.caster.rotation.copy(q.mesh.rotation); q.caster.position.copy(p); q.caster.scale.copy(q.mesh.scale);
+      this.face(q.mesh, p, a.tilt ?? 1, a.roll ?? 0); if (a.flat) q.mesh.rotation.set(-Math.PI / 2, 0, a.roll ?? 0, "YXZ"); q.mesh.position.copy(p); q.mesh.scale.set(a.w, a.h, 1); q.mesh.visible = true; q.mesh.renderOrder = a.order ?? 0; q.mat.color.setRGB(...L.tint); q.caster.visible = !!a.shadow; q.caster.rotation.copy(q.mesh.rotation); q.caster.position.copy(p); q.caster.scale.copy(q.mesh.scale);
     }
     this.cards.forEach((q) => { if (!q.used) q.mesh.visible = q.caster.visible = false; });
     const fd = c.getWorldDirection(new THREE.Vector3()), fp = new THREE.Vector3(...(cam.focus ?? cam.look)); this.lens.focus = Math.max(0.2, fp.sub(c.position).dot(fd)); this.lens.cInf = (cam.blur ?? 0) + blurAdd;

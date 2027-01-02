@@ -57,7 +57,7 @@ export type FaceName = keyof typeof FACES;
 export const mixFace = (a: Face, b: Face, t: number): Face => { const o = {} as Face; (Object.keys(base) as (keyof Face)[]).forEach((k) => (o[k] = lerp(a[k], b[k], t))); return o; };
 
 // ---------- pose ----------
-export type HandPose = "open" | "fist" | "point" | "grab" | "hold" | "relax" | /* fingers hooked over an edge */ "hang" | /* drawn elsewhere, e.g. closed around a real object */ "none";
+export type HandPose = "open" | "fist" | "point" | "grab" | "hold" | "relax" | /* fingers hooked over an edge */ "hang" | /* only the held thing, e.g. a mitten over the hand */ "glove" | /* drawn elsewhere, e.g. closed around a real object */ "none";
 export type Arm = { to: V2; bend: number; hand: HandPose; ha?: number; front?: boolean; flip?: boolean; /** arm length factor, for a body hanging from its hand */ len?: number };
 export type Leg = { to: V2; bend: number; toe?: number };
 export type Pose = {
@@ -83,7 +83,7 @@ export const pose = (o: Partial<Pose>): Pose => ({ ...STAND, ...o });
 export type Hair = "cowlick" | "curlybob" | "dad" | "bun" | "cap" | "pony" | "puffs" | "bowl" | "spiky" | "long" | "bald" | "curls" | "short" | "tuft" | "mop" | "quiff" | "swept" | "crop" | "braids" | "squashed";
 export type Top = "hoodie" | "cardigan" | "polo" | "blazer" | "track" | "tee" | "stripe" | "shirt" | "vest" | /* second generation only */ "argyle" | "overalls" | "vneck";
 export type Outfit = {
-  name: string; hair: Hair; hairCol: string; top: Top; topCol: string; accent?: string; pants: string; shoes: string; skirt?: string;
+  name: string; hair: Hair; hairCol: string; top: Top; topCol: string; accent?: string; pants: string; shoes: string; /** colour of the right foot when it has lost its shoe */ shoes1?: string; /** a face printed on the tee */ print?: Outfit; skirt?: string;
   glasses?: "square" | "round"; glassCol?: string; pearls?: boolean; whistle?: boolean; moustache?: string; beard?: string; earring?: string; lash?: boolean; bow?: string;
   tall?: number; wrinkles?: boolean; bag?: string;
   /** second-generation drawing: round eyes, ears, softer cloth */ v2?: boolean; /** broad band across chest and sleeves */ band?: string; /** tie and trim colour */ band2?: string; /** leg length factor; raise the hip to match */ legs?: number; /** body width factor */ build?: number;
@@ -97,7 +97,7 @@ export type Extra = {
   glint?: number;  // 0..1 light sweep over the glasses
   hairLag?: number; // follow-through of cowlick, ponytail, strings
   overHead?: (p: Pen) => void; // drawn in head space, on top
-  noLegs?: boolean; clothShift?: number;
+  noLegs?: boolean; clothShift?: number; /** this eye (-1 left, 1 right on screen) stays shut */ wink?: -1 | 1;
 };
 
 const ik = (a: V2, b: V2, l1: number, l2: number, bend: number): [V2, V2] => {
@@ -144,7 +144,7 @@ const tube = (p: Pen, q: V2[], w: number, col: string, o: Tube = {}) => {
 
 // ---------- hand: wrist at 0,0, fingers toward +x ----------
 export const drawHand = (p: Pen, kind: HandPose, flip: boolean, held0?: (p: Pen) => void, k = 1) => {
-  if (kind === "none") return;
+  if (kind === "none") return; if (kind === "glove") { held0?.(p); return; }
   const held = held0 && ((q: Pen) => { const o = q.ol; held0(q); q.ol = o; });
   p.at(0, 0, 0, () => {
     const finger = (x0: number, y0: number, x1: number, y1: number, w = 0.085) => { p.limb([[x0, y0], [x1, y1]], w, skin(p)); if (p.v2) { const l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = (-(y1 - y0) / l) * w * 0.2, ny = ((x1 - x0) / l) * w * 0.2, m = 0.1; p.line([[lerp(x0, x1, m) + nx, lerp(y0, y1, m) + ny], [lerp(x0, x1, 0.92) + nx, lerp(y0, y1, 0.92) + ny]], w * 0.24, "#ddd0ec"); } };
@@ -385,13 +385,13 @@ export const drawHead = (p: Pen, o: Outfit, f: Face, yaw0: number, nod: number, 
   if (cy > -0.35) p.clip(circle, () => {
     const inkW = 0.05;
     for (const s of [-1, 1]) {
-      const q = proj(s * lonE, eyeY, yaw); if (q.c < 0.2) continue;
+      const op = x.wink === s ? 0 : f.open, q = proj(s * lonE, eyeY, yaw); if (q.c < 0.2) continue;
       const w = clamp(q.c * 1.08, 0.3, 1), X = q.x, B = s < 0 ? f.bl : f.br, A = (s < 0 ? f.al : f.ar);
       if (f.blush > 0.02) { g.globalAlpha = 0.5 * f.blush; p.ell(X + s * 0.05, eyeY + 0.15, 0.075 * w, 0.035, "#ff9db8", 0); g.globalAlpha = 1; }
       // eye
-      if (o.v2 && f.happy <= 0.5 && (f.open > 0.62 || f.ring > 0.5)) {
+      if (o.v2 && f.happy <= 0.5 && (op > 0.62 || f.ring > 0.5)) {
         // big solid oval with one large and one small highlight
-        const k = lerp(0.9, 1.14, clamp((Math.max(f.open, f.ring) - 0.62) / 0.55)), rx = 0.081 * w * k, ry = 0.118 * k, ex = X + f.lx * 0.088 * w, ey = eyeY + 0.012 + f.ly * 0.035;
+        const k = lerp(0.9, 1.14, clamp((Math.max(op, f.ring) - 0.62) / 0.55)), rx = 0.081 * w * k, ry = 0.118 * k, ex = X + f.lx * 0.088 * w, ey = eyeY + 0.012 + f.ly * 0.035;
         p.ell(ex, ey, rx, ry, p.ink, 0);
         p.clip(() => { g.beginPath(); g.ellipse(ex, ey, rx, ry, 0, 0, 7); }, () => { const q2 = g.createRadialGradient(ex, ey + ry * 0.95, 0.005, ex, ey + ry * 0.8, ry * 0.95); q2.addColorStop(0, "#4d34a6"); q2.addColorStop(1, "#4d34a600"); g.fillStyle = q2; g.fillRect(ex - rx, ey - ry, rx * 2, ry * 2); });
         p.line([[ex - rx * 1.06, ey - ry * 0.5], [ex - rx * 0.6, ey - ry * 0.96], [ex + rx * 0.6, ey - ry * 0.96], [ex + rx * 1.06, ey - ry * 0.5]], 0.028, p.ink, true);
@@ -402,7 +402,7 @@ export const drawHead = (p: Pen, o: Outfit, f: Face, yaw0: number, nod: number, 
       } else if (f.happy > 0.5) {
         p.line([[X - 0.1 * w, eyeY + 0.025], [X, eyeY - 0.055], [X + 0.1 * w, eyeY + 0.025]], inkW, p.ink, true);
       } else {
-        const o1 = clamp(f.open, 0, 1.2), up = Math.max(0, o1 - 0.5) * 0.12 + Math.max(0, -f.ly) * 0.03, lidY = eyeY - up;
+        const o1 = clamp(op, 0, 1.2), up = Math.max(0, o1 - 0.5) * 0.12 + Math.max(0, -f.ly) * 0.03, lidY = eyeY - up;
         const px = X + f.lx * 0.062 * w, ph = 0.19 * o1 + 0.012, pw = 0.085 * w;
         if (o1 > 0.08) p.clip(() => { g.beginPath(); g.rect(X - 0.17, lidY, 0.34, 0.4); }, () => {
           const cyp = lidY + (o1 <= 0.55 ? 0 : (o1 - 0.55) * 0.13) + f.ly * 0.035;
@@ -416,7 +416,7 @@ export const drawHead = (p: Pen, o: Outfit, f: Face, yaw0: number, nod: number, 
       }
       // brow
       const brow = () => {
-        const by = eyeY - 0.165 - B - Math.max(0, f.open - 0.55) * 0.05, bw = 0.115 * w;
+        const by = eyeY - 0.165 - B - Math.max(0, op - 0.55) * 0.05, bw = 0.115 * w;
         const inn = A * 0.14, y0 = by + (s < 0 ? -inn : inn) , y1 = by + (s < 0 ? inn : -inn);
         p.line([[X - bw, y0], [X, by - f.arch * 0.05], [X + bw, y1]], 0.05, p.ink, true);
       };
@@ -571,7 +571,7 @@ const torso = (p: Pen, o: Outfit, yaw: number, br: number, lag: number) => {
     }
     if (o.top === "overalls") for (let i = 0; i < 7; i++) p.line([[-0.6, T + 0.16 + i * 0.155], [0, T + 0.18 + i * 0.155], [0.6, T + 0.16 + i * 0.155]], 0.064, o.accent ?? WHITE, true);
     if (o.top === "stripe") for (let i = 0; i < 4; i++) p.line([[-0.6, T + 0.28 + i * 0.24], [0, T + 0.31 + i * 0.24], [0.6, T + 0.28 + i * 0.24]], 0.1, o.accent ?? WHITE, true);
-    if (o.top === "tee" && !back && o.accent) { const q = at(0); if (q.c > 0.2) { g.save(); g.translate(q.x, T + 0.52); g.scale(q.c, 1); star(p, 0.16, o.accent); g.restore(); } }
+    if (o.top === "tee" && !back && o.accent) { const q = at(0); if (q.c > 0.2) { g.save(); g.translate(q.x, T + 0.52); g.scale(q.c, 1); if (o.print) { g.scale(0.44, 0.44); drawHead(p, o.print, FACES2.shut, 0, 0, {}); } else star(p, 0.16, o.accent); g.restore(); } }
     if (["hoodie", "cardigan", "polo", "track", "stripe", "tee", "vest", "argyle", "vneck"].includes(o.top)) { p.line([[-0.6, lo - 0.085], [0, lo - 0.065], [0.6, lo - 0.085]], 0.014, dark(c, 0.5), true); if (o.top === "hoodie" || o.top === "cardigan") for (let i = -7; i <= 7; i++) p.line([[i * 0.055, lo - 0.05], [i * 0.055, lo + 0.01]], 0.01, dark(c, 0.32)); }
     if (!back) {
       const m = at(0);
@@ -658,7 +658,7 @@ export const drawCharacter = (p: Pen, o: Outfit, P: Pose, f: Face, x: Extra = {}
   const lh: V2 = [hip[0] - legSpread * sg, hip[1] + 0.02], rh: V2 = [hip[0] + legSpread * sg, hip[1] + 0.02];
   const side = Math.abs(s) > 0.45;
   const cuff = x.cuffUp ?? 0;
-  if (!x.noLegs) { if (side && !nearIsR) { leg(p, o, rh, P.RL, P.yaw, cuff, true); leg(p, o, lh, P.LL, P.yaw, cuff, false); } else { leg(p, o, lh, P.LL, P.yaw, cuff, side); leg(p, o, rh, P.RL, P.yaw, cuff, false); } }
+  if (!x.noLegs) { const o1 = o.shoes1 ? { ...o, shoes: o.shoes1 } : o; if (side && !nearIsR) { leg(p, o1, rh, P.RL, P.yaw, cuff, true); leg(p, o, lh, P.LL, P.yaw, cuff, false); } else { leg(p, o, lh, P.LL, P.yaw, cuff, side); leg(p, o1, rh, P.RL, P.yaw, cuff, false); } }
   const T = TORSO * tall * P.stretch, cl = Math.cos(P.lean), sl = Math.sin(P.lean);
   const loc = (a: number, b: number): V2 => [hip[0] + a * cl - b * sl, hip[1] + a * sl + b * cl];
   const shw = lerp(0.1, 0.375, Math.abs(cy)) * sg * (1 + ((o.build ?? 1) - 1) * 0.85);

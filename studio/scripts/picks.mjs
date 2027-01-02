@@ -1,0 +1,8 @@
+// node scripts/picks.mjs <outDir> <frames comma list or @file>   many film stills (640x360) from one page; JOBS pages, default 1
+import { bundle } from "@remotion/bundler"; import { renderFrames, selectComposition } from "@remotion/renderer"; import fs from "node:fs"; import path from "node:path"; import os from "node:os";
+const [out, arg] = process.argv.slice(2), pick = (arg[0] === "@" ? fs.readFileSync(arg.slice(1), "utf8") : arg).trim().split(",").map(Number), dir = path.join(os.tmpdir(), "film-pick-" + process.pid), t0 = Date.now();
+const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts"), outDir: dir }), inputProps = { pick }, chromiumOptions = { gl: "angle" }, composition = await selectComposition({ serveUrl, id: "Pick", inputProps, chromiumOptions }), t1 = Date.now(), seen = new Set();
+fs.mkdirSync(out, { recursive: true });
+await renderFrames({ composition, serveUrl, inputProps, chromiumOptions, outputDir: out, imageFormat: "jpeg", jpegQuality: 90, concurrency: Number(process.env.JOBS || 1), timeoutInMilliseconds: 180000, logLevel: "error", onStart: () => {}, onFrameUpdate: () => {}, onBrowserLog: (l) => { const t = l.text.slice(0, 500); if (l.type === "error" && !seen.has(t)) { seen.add(t); console.log("[error]", t); } } });
+const F = fs.readdirSync(out).filter((f) => /element-\d+\.jpeg$/.test(f)).sort((a, b) => parseInt(a.match(/(\d+)\.jpeg/)[1]) - parseInt(b.match(/(\d+)\.jpeg/)[1])); F.forEach((f, i) => fs.renameSync(path.join(out, f), path.join(out, "s_" + pick[i] + ".jpg")));
+console.log(F.length, "stills; bundle", ((t1 - t0) / 1000).toFixed(0) + "s, frames", ((Date.now() - t1) / 1000).toFixed(0) + "s"); fs.rmSync(dir, { recursive: true, force: true });

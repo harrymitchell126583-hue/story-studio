@@ -1,3 +1,6 @@
+import { Film, FILM_F } from "./film/Film";
+import { Pick, pickF } from "./film/Pick";
+import { Places, PLACES } from "./film/Places";
 import { sceneAt, T_TOTAL } from "./trailer_v2/scene";
 import { BOARD, boardAt } from "./trailer_v2/board";
 import { HeroOptions, HERO_SIZE } from "./trailer_v2/HeroOptions";
@@ -22,5 +25,8 @@ export const Root: React.FC = () => (<>
   <Composition id="Look" component={Look} durationInFrames={2} fps={30} width={1920} height={1080} />
   <Composition id="Sparse" component={Sparse} durationInFrames={((getInputProps() as { frames?: number[] }).frames ?? [0]).length} fps={30} width={(getInputProps() as { low?: boolean }).low ? 960 : 1920} height={(getInputProps() as { low?: boolean }).low ? 540 : 1080} />
   <Composition id="Trailer" component={Trailer} durationInFrames={TOTAL} fps={30} width={1920} height={1080} />
+  <Composition id="Film" component={Film} durationInFrames={FILM_F} fps={30} width={1920} height={1080} />
+  <Composition id="Pick" component={Pick} durationInFrames={pickF().length} fps={30} width={640} height={360} />
+  <Composition id="Places" component={Places} durationInFrames={PLACES} fps={30} width={1920} height={1080} />
   <Composition id="Thumbs" component={Thumbs} durationInFrames={3} fps={30} width={1920} height={1080} />
 </>);
